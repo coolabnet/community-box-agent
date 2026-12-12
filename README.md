@@ -1,22 +1,23 @@
 # Community Box Agent
 
-A local-first assistant that runs on a Raspberry Pi 5 or larger and helps people with little digital experience start their own **LibreMesh** network and **community server**, by voice or text, in Portuguese, Spanish and English.
+A local-first assistant that runs on a Raspberry Pi 5 8GB and helps people with little digital experience start their own **LibreMesh** network and **community server**, by voice, text or buttons, in Portuguese, Spanish and English.
 
-- It answers only from sources it can show, and says so when it has none.
-- It changes the box or a router only through reviewed playbooks, after a plain-words confirmation, and can undo them.
-- It works offline. Internet adds Telegram, allowlisted web search, updates and remote help.
+- Steps, numbers and compatibility answers come only from reviewed cards, data and templates. A small model only explains concepts, and only checked sentences are spoken. With no source, it says so.
+- It changes the box or a router only through reviewed playbooks, after a plain-words confirmation. Each run is a saved workflow, so after a power cut the box checks what happened and guides recovery. Router flashing is irreversible (R2-H) and has a tested cable recovery procedure.
+- It works offline. Internet adds Telegram, updates and remote help.
 
 ![System architecture](docs/diagrams/system.svg)
 
 ## Read first
 
-- [docs/SPEC.md](docs/SPEC.md): the full spec and roadmap (draft v0.2)
+- [docs/SPEC.md](docs/SPEC.md): the full spec and roadmap (draft v0.3)
 - [docs/adr/](docs/adr/): decision records
+- [docs/reviews/2026-12-12-design-debate.md](docs/reviews/2026-12-12-design-debate.md): the design review and owner decisions behind v0.3
 - [docs/architecture.html](docs/architecture.html): the illustrated architecture page (open it in a browser)
 
 ## Status
 
-Design stage. Milestone M0 (Dec 14, 2026 – Jan 8, 2027) measures the Pi 5 tiers, tests the microphone over HTTPS, pins the pilot routers and the Hermes version. The field pilot starts March 22, 2027.
+Design stage, spec v0.3. Milestone M0 runs the decision experiments on real hardware: phone bootstrap and voice transport, the Hermes turn-API go/no-go, power-cut recovery, and cable flashing on the pilot router revision. The roadmap is capability-ordered and its dates are estimates. The field pilot starts when a representative champion completes the essential journey alone, offline, including recovery from an interruption.
 
 ## Related repositories
 

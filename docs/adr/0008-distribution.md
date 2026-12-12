@@ -1,17 +1,17 @@
 # ADR 0008: Flashable images plus a USB kit
 
-Status: Accepted · 2026-12-12
+Status: Accepted · 2026-12-12 · Amended in v0.3
 
 ## Context
 
-Communities may have no internet at setup time.
+Communities may have no internet at setup time, and power cuts are frequent.
 
 ## Decision
 
-Reproducible arm64 (pi-gen) and amd64 (mkosi or live-build) Debian images, plus a USB kit with all tiers, language packs, firmware and photo guides, built on edge-llm-autoinstall's prepare-usb and manifest tooling. Updates are signed, confirmed by an admin, and keep the previous version for rollback.
+A reproducible arm64 Debian image (pi-gen) with A/B root slots and a separate data partition (ADR 0012), plus a USB kit with the field-profile models, the language pack, the service bundle, router firmware, photo guides and the recovery procedure, built on edge-llm-autoinstall's prepare-usb and manifest tooling. Updates are signed, confirmed by an admin, written to the inactive slot, and keep the previous slot for rollback. amd64 images come after the pilot.
 
 ## Consequences
 
-Image builds and checksums run in CI.
+Image builds, checksums and power-cut tests run in CI and on the hardware bench.
 
 See [SPEC.md](../SPEC.md).

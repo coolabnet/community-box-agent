@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Community Box Agent architecture</title>
-<meta name="claude:search" content="An illustrated architecture map of the Community Box Agent, a local-first assistant that helps communities build LibreMesh networks and community servers. Detailed diagrams show the system, how a turn is answered, the knowledge pipeline, the playbook safety path, the mesh setup journey, hardware tiers and the roadmap. It reads like a technical design poster with a scientific-plate style.">
+<meta name="claude:search" content="An illustrated architecture map of the Community Box Agent (spec v0.3), a local-first assistant that helps communities build LibreMesh networks and community servers. Detailed diagrams show the authority chain, how a turn is answered and checked, the knowledge pipeline, the durable playbook workflow, the mesh setup journey and topology, the field hardware profile and the capability-ordered roadmap. It reads like a technical design poster with a scientific-plate style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
@@ -33,14 +33,14 @@ header h1{font-size:clamp(32px,5vw,52px);max-width:22ch}
 </style>
 <header>
 <div class="w">
-<h1>Community Box Agent: one core decides, small models only phrase</h1>
-<p class="lead">A local-first assistant on a Raspberry Pi 5 or larger that helps people with little digital experience start a LibreMesh network and a community server. It answers only from cited sources and changes the box only through confirmed, reversible playbooks.</p>
+<h1>Community Box Agent: models propose, the core decides</h1>
+<p class="lead">A local-first assistant on a Raspberry Pi 5 8GB that helps people with little digital experience start a LibreMesh network and a community server, alone, without internet. Steps, numbers and compatibility come only from reviewed cards, data and templates. Every change is a saved workflow that survives a power cut.</p>
 <div class="facts">
-<span><b>Pi 5 4GB</b>tested floor (pilot buys 8GB)</span>
-<span><b>pt · es · en</b>text and voice in v1</span>
-<span><b>4 knowledge layers</b>cards, facts, pack, allowlisted web</span>
-<span><b>R0–R3</b>risk classes for every action</span>
-<span><b>Mar 22, 2027</b>field pilot starts</span>
+<span><b>Pi 5 8GB</b>field profile and gate target (4GB is a lab floor test)</span>
+<span><b>1 pilot language</b>pt · es · en supported in v1</span>
+<span><b>Cards and facts first</b>the writer only explains, checked sentence by sentence</span>
+<span><b>R0–R3 + R2-H</b>risk classes by recovery method</span>
+<span><b>Champion test</b>starts the pilot; dates are estimates</span>
 </div>
 </div>
 </header>
@@ -53,7 +53,7 @@ nav a{flex:none;padding:10px 12px;border-radius:6px;text-decoration:none;color:v
 nav a:hover,nav a:focus-visible{background:var(--tint);outline:2px solid var(--prus);outline-offset:-2px}
 </style>
 <nav aria-label="Sections"><div class="scroll">
-<a href="#map">System</a><a href="#turn">A turn</a><a href="#knowledge">Knowledge</a><a href="#playbooks">Playbooks</a><a href="#mesh">Mesh setup</a><a href="#tiers">Tiers and memory</a><a href="#boot">First boot</a><a href="#roadmap">Roadmap</a><a href="#decisions">Decisions</a>
+<a href="#map">System</a><a href="#turn">A turn</a><a href="#knowledge">Knowledge</a><a href="#playbooks">Playbooks</a><a href="#mesh">Mesh and topology</a><a href="#tiers">Field profile</a><a href="#boot">First boot</a><a href="#roadmap">Roadmap</a><a href="#decisions">Decisions</a>
 </div></nav>
 
 <style>
@@ -85,30 +85,30 @@ figcaption{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute);max-width:
 </style>
 
 <section id="map"><div class="w">
-<h2>The system on one box</h2>
-<p>Every channel feeds one agent core. The core picks a path, asks the knowledge layers for facts, lets the writer model phrase them, and runs playbooks for changes. Only the dashed red links need internet.</p>
+<h2>One authority chain on one box</h2>
+<p>Every channel feeds one conversation state machine. It can only produce a typed proposal. The policy service authorizes it against one operation record, and a separate privileged executor checks again before it touches anything. A durable workflow beside the executor records every change. Only the dashed red links need internet.</p>
 <figure>
 <div class="wide">{{sys}}</div>
 <div class="key"><span><i></i>works offline, on the box or the mesh</span><span><i class="n"></i>needs internet</span><span><i class="c"></i>agent core part</span></div>
-<figcaption>System architecture. Hermes calls the core as if it were a model, and a small plugin adds the sender's identity, so Telegram follows the same rules as the web chat. A T2 box on the mesh can lend its bigger writer model through the core's authenticated endpoint.</figcaption>
+<figcaption>System architecture. Model output is untrusted: a writer reply with a valid playbook id still cannot start anything. Telegram reaches the core through the same versioned turn API, through Hermes or a native adapter, decided at gate G1. R2 and R2-H changes need a press of the button on the box.</figcaption>
 </figure>
 </div></section>
 
 <section id="turn"><div class="w">
 <h2>How one turn is answered</h2>
-<p>Rules handle the most common turns with no model at all. The writer model sees at most about 1,200 tokens on T0, and a checker rejects any answer that adds a fact its sources do not contain.</p>
+<p>Rules handle the most common turns with no model at all. Steps, numbers and compatibility come from cards, facts and templates. The writer only explains concepts and services, and each of its sentences is checked before it is spoken. The checker catches some errors; it does not prove truth, which is why the writer never gives instructions.</p>
 <figure>
 <div class="wide">{{turn}}</div>
-<figcaption>Turn pipeline. A playbook that is waiting for an answer keeps the conversation until it ends or the user says "stop". Web results are allowed only when online and only after the user agrees.</figcaption>
+<figcaption>Turn pipeline. Dialogue state is short-lived; workflow state is saved on disk. "Stop" depends on the phase: before the yes it cancels, during R1 or R2 the box finishes or undoes the step before pausing. An R2-H flash must finish or go through guided recovery. When a sentence fails the check, the writer stops and the user gets a card or template in their own language, or "I don't have a source" and a person.</figcaption>
 </figure>
 </div></section>
 
 <section id="knowledge"><div class="w">
-<h2>Knowledge: built once, shipped signed, improved by review</h2>
-<p>Sources are converted, licence-checked, chunked and embedded in CI into one signed SQLite file. Every tier uses the same embedding model, so one pack serves every box. What the box learns in use goes back only through curator review.</p>
+<h2>Knowledge: reviewed first, shipped signed, improved by review</h2>
+<p>Sources are converted, licence-checked, chunked, tagged and embedded in CI into one signed SQLite file. In the pilot, packs are replaced whole. Community notes and the network plan live in a separate store that pack updates never touch. What the box learns goes back only through curator review.</p>
 <figure>
 <div class="wide">{{kn}}</div>
-<figcaption>Knowledge pipeline. Answer order on the box: reviewed cards, then structured facts, then document retrieval, then allowlisted web. Below the retrieval threshold, the answer is "I don't have a source for that."</figcaption>
+<figcaption>Knowledge pipeline. Answer order on the box: reviewed cards, then facts phrased by templates (including the J2 calculator, whose draft a facilitator reviews), then pack search for explanations only, then "I don't have a source for that". Web search and pack deltas come after the pilot.</figcaption>
 </figure>
 </div></section>
 
@@ -122,29 +122,30 @@ td:first-child{font-weight:600;white-space:nowrap}
 </style>
 <section id="playbooks"><div class="w">
 <h2>Playbooks: the only way to change anything</h2>
-<p>The model can choose a playbook and fill its blanks. It never writes commands. A plain runner executes reviewed YAML, step by step, and every step can be checked and undone.</p>
+<p>Models never choose what runs. A reviewed YAML playbook runs as a durable workflow: the operation record is saved, a single-use approval is bound to it, and every step's intent is saved before it acts. After a power cut the box reads the real device, then finishes, undoes or hands over with plain steps, and tells the user which.</p>
 <figure>
 <div class="wide">{{pb}}</div>
-<div class="key"><span><i class="wr"></i>stops without changing anything</span></div>
-<figcaption>Playbook lifecycle. Steps are idempotent, so a playbook can be rerun after a power cut.</figcaption>
+<div class="key"><span><i class="wr"></i>stops, or needs a person</span></div>
+<figcaption>Playbook lifecycle. An approval is used once, ends at reboot or timeout (boot id plus a monotonic counter, not the wall clock), and is void if any input, the target or the relevant state changes. Only one confirmation is open on the box at a time, and while it is open every press of the box button goes to it. Moving back to safety needs no new yes; moving forward after a reboot does. A run that needs a person ends only when the box reads a known state again, or when an admin closes it at the box as FAILED.</figcaption>
 </figure>
 <table class="stack">
-<thead><tr><th>Risk class</th><th>Examples</th><th>Rule</th></tr></thead>
+<thead><tr><th>Risk class</th><th>Examples</th><th>Recovery</th><th>Rule</th></tr></thead>
 <tbody>
-<tr><td>R0 read-only</td><td>box health, service status, list mesh nodes</td><td>Runs without asking, for anyone</td></tr>
-<tr><td>R1 reversible</td><td>install a catalog service, rename a node</td><td>Admin, read-back, one clear yes</td></tr>
-<tr><td>R2 disruptive</td><td>change mesh SSID or key, flash a router, remove a service</td><td>Admin, read-back, yes plus a code, snapshot first</td></tr>
-<tr class="r3"><td>R3 never by agent</td><td>factory reset, deleting community data, opening ports to the internet</td><td>The agent explains and points to a person</td></tr>
+<tr><td>R0 read-only</td><td>box health, service status, list mesh nodes</td><td>nothing changes</td><td>Runs without asking; visitors see public information only</td></tr>
+<tr><td>R1 reversible on the box</td><td>install the service bundle, remove a service (data kept)</td><td>the box undoes it by itself</td><td>Admin, read-back, one single-use yes</td></tr>
+<tr><td>R2 disruptive</td><td>change a node's name, mesh SSID or key</td><td>auto-revert on the node unless the box confirms</td><td>Admin, read-back, yes plus the box button, node identity checked</td></tr>
+<tr><td>R2-H guided, irreversible</td><td>flash a router</td><td>the proven recovery procedure, over the service cable</td><td>Admin, yes plus the box button, only for a router revision whose recovery was proven; recovery steps shown first</td></tr>
+<tr class="r3"><td>R3 never by agent</td><td>factory reset, deleting community data, opening ports to the internet</td><td>—</td><td>The agent explains and points to a person</td></tr>
 </tbody></table>
-<p style="margin-top:14px;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute)">Pilot playbooks: <code>svc.install</code> · <code>svc.status</code> · <code>svc.remove</code> (Kolibri, FileBrowser Quantum, Kiwix) · <code>mesh.plan</code> · <code>mesh.firmware.prepare</code> · <code>mesh.flash.guide</code> · <code>mesh.node.discover</code> · <code>mesh.node.configure</code> · <code>mesh.health</code> · <code>box.health</code> · <code>box.storage</code> · <code>assist.open</code> · <code>assist.close</code></p>
+<p style="margin-top:14px;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute)">Pilot playbooks: <code>svc.install</code> · <code>svc.status</code> · <code>svc.remove</code> (the pilot bundle: Kolibri with content) · <code>mesh.plan</code> · <code>mesh.firmware.prepare</code> · <code>mesh.flash.cable</code> · <code>mesh.node.discover</code> · <code>mesh.node.identify</code> · <code>mesh.node.configure</code> · <code>mesh.health</code> · <code>box.health</code> · <code>box.storage</code> · <code>assist.report</code> · <code>assist.open</code> · <code>assist.close</code></p>
 </div></section>
 
 <section id="mesh"><div class="w">
-<h2>Setting up the mesh, step by step</h2>
-<p>The person does the physical work. The box plans, serves the right firmware, checks what it can see, and makes the configuration changes after a confirmation.</p>
+<h2>Setting up the mesh, and keeping a way back</h2>
+<p>The person does the physical work. The box plans, reads the router over a cable, flashes it, checks which router it is talking to, and makes node changes that revert on their own unless the box can reach the node again. The phone never leaves the box Wi-Fi.</p>
 <figure>
 <div class="wide">{{mesh}}</div>
-<figcaption>LibreMesh journey for one pilot router model. Firmware is built ahead of time through the LibreMesh firmware selector with the community's network profile, then served offline by the box.</figcaption>
+<figcaption>LibreMesh journey and topology for the one pilot router revision. The box's Wi-Fi is the management path, its built-in Ethernet is the mesh link, and a USB-Ethernet adapter is the service cable for flashing and recovery. <code>thisnode.info</code> proves nothing about which router answers, so the box checks MAC and board id and asks the person to confirm a blinking light. This topology, with 2 real routers, is a test fixture at every gate.</figcaption>
 </figure>
 </div></section>
 
@@ -158,19 +159,19 @@ td:first-child{font-weight:600;white-space:nowrap}
 .legend b{font-weight:600;min-width:3.2em}
 </style>
 <section id="tiers"><div class="w">
-<h2>Same code on every box; the tier picks the models</h2>
-<p>A tier profile chosen at boot sets the writer model, context size and which models stay loaded. Every figure is an estimate that milestone M0 measures on real hardware.</p>
+<h2>One field profile gates every release</h2>
+<p>The pilot runs a Pi 5 8GB with the T1 profile, and every release gate runs on it. The 4GB box stays in the lab as a floor test that is measured, not gated. Every figure is an estimate that milestone M0 measures on real hardware.</p>
 <table class="stack">
-<thead><tr><th>Tier</th><th>Hardware</th><th>Writer model</th><th>Context</th><th>Agent mode</th></tr></thead>
+<thead><tr><th>Tier</th><th>Hardware</th><th>Role</th><th>Writer model</th><th>Context</th></tr></thead>
 <tbody>
-<tr><td>T0 floor</td><td>Pi 5 4GB</td><td>Qwen3.5 0.8B Q4_K_M, about 0.5 GB</td><td>4K</td><td>Deterministic core</td></tr>
-<tr><td>T1</td><td>Pi 5 8GB, ZimaBoard 8GB, N95/N100 16GB</td><td>Qwen3.5 2B Q4_K_M, about 1.3 GB (LFM3-1.7B-hermes opt-in)</td><td>8K</td><td>Deterministic core</td></tr>
-<tr><td>T2</td><td>Intel NUC, GMKtec K11</td><td>4–9B model, Gemma 4 E4B default (licence to check)</td><td>16–32K</td><td>Core plus optional Hermes loop with playbook and read-only tools; lends its model to T0 boxes</td></tr>
+<tr><td>T1 field profile</td><td>Pi 5 8GB</td><td>Pilot field box; release gates at p90</td><td>Qwen3.5 2B Q4_K_M, about 1.3 GB (LFM3-1.7B-hermes opt-in)</td><td>8K</td></tr>
+<tr><td>T0 lab floor</td><td>Pi 5 4GB</td><td>Nightly lab test, reported, not gated</td><td>Qwen3.5 0.8B Q4_K_M, about 0.5 GB</td><td>4K</td></tr>
+<tr><td>T2</td><td>Intel NUC, GMKtec K11</td><td>After the pilot</td><td>4–9B model, Gemma 4 E4B candidate (licence to check)</td><td>16–32K</td></tr>
 </tbody></table>
-<h3 style="font-size:20px;margin-top:30px">T0 memory budget, about 3.7 GB usable</h3>
-<div class="mem" id="mem" role="img" aria-label="T0 memory: assistant 2.25 GB, services 1.0 GB, online helpers 0.45 GB"></div>
+<h3 style="font-size:20px;margin-top:30px">Field profile memory budget, about 7.6 GB usable</h3>
+<div class="mem" id="mem" role="img" aria-label="Field profile memory: assistant about 3.6 GB, fixed reserve 1.0 GB, community services about 2.8 GB with Hermes or about 3.05 GB without it, Hermes 0.25 GB only if it passes gate G1"></div>
 <ul class="legend" id="memlegend"></ul>
-<p style="margin-top:14px;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute)">Swap is zram only. When memory pressure rises, Parakeet unloads after 5 idle minutes, then T0 falls back to a smaller speech model. The pilot buys Pi 5 8GB boxes for headroom.</p>
+<p style="margin-top:14px;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute)">Admission control keeps the 1 GB reserve free for recovery, control and install peaks. If memory runs short, the writer stops first, and cards, templates, buttons and workflows keep working. Swap is zram only. The kit adds an RTC cell, a USB-Ethernet adapter, a big button and, if M0 picks box-side voice, a USB speakerphone.</p>
 </div></section>
 
 <style>
@@ -180,17 +181,17 @@ td:first-child{font-weight:600;white-space:nowrap}
 </style>
 <section id="boot"><div class="w">
 <h2>First boot is a fixed wizard, with no model involved</h2>
-<p>The box opens its own Wi-Fi hotspot. Its name and QR code are on a sticker. Joining it opens the chat.</p>
+<p>The box opens its own Wi-Fi hotspot. A sticker carries its name, password and a QR code with the box's numeric address; the sticker never grants admin. Every step works with buttons alone. M0 decides the phone path on real Android phones: captive-portal view, mobile data on, Private DNS.</p>
 <ol class="steps">
-<li>Choose the language by tapping a flag or saying it</li>
-<li>Set the clock from the phone (the Pi 5 clock resets without its battery)</li>
-<li>Pair the first admin with the code shown on the box</li>
-<li>Name the community and the box</li>
-<li>Check tier, storage and power; say what the box can do</li>
+<li>Choose the language by tapping a flag</li>
+<li>Clock from the RTC cell, or from the phone if the cell is empty</li>
+<li>Press the box button, then tap in the code it shows or speaks, or press the button as many times as the dots on the phone</li>
+<li>Tap a suggested name for the community and the box</li>
+<li>Check storage, power and the recovery slot; say what the box can do</li>
 <li>Connect to the internet, optionally</li>
 <li>Start planning the network</li>
 </ol>
-<p style="margin-top:16px">Remote help: an admin says "call for help" and the box opens an outbound WireGuard tunnel to a Coolab Headscale server for 2 hours. A banner shows while a helper is connected. Allies with a KVM device use the same tunnel. Helpers suggest; an admin on site confirms R2 actions.</p>
+<p style="margin-top:16px">Remote help comes in three separate grants, each with an expiry, a banner and revocation at the box: a redacted report (works offline), read-only diagnostics over an outbound WireGuard tunnel to a Coolab Headscale server for 2 hours, and maintenance access (shell or KVM), which is outside the normal pilot workflow and needs a button press. Helpers propose; an admin on site confirms, with the box button for R2 and R2-H.</p>
 </div></section>
 
 <style>
@@ -209,15 +210,15 @@ td:first-child{font-weight:600;white-space:nowrap}
 .gates li{margin-bottom:6px}
 </style>
 <section id="roadmap"><div class="w">
-<h2>Three build milestones, then a field pilot on March 22, 2027</h2>
-<p>Each milestone ends with a gate, and work does not move on until the gate passes.</p>
-<div class="tl" id="tl" role="img" aria-label="Roadmap from December 2026 to June 2027"></div>
+<h2>Four gates, then the pilot when the champion test passes</h2>
+<p>The plan is capability-ordered, not calendar-bound. The dates below are estimates. Work moves on when a gate passes, and the pilot starts when a representative champion completes the essential journey alone, on the field hardware, without internet, including recovery from an unexpected interruption.</p>
+<div class="tl" id="tl" role="img" aria-label="Roadmap estimates from December 2026 to June 2027; dates are not commitments"></div>
 <ol class="gates">
-<li><b>M0 Measure and decide (Dec 14 – Jan 8).</b> Create this repo; measure T0 latency and memory on a real Pi 5 4GB; test microphone over HTTPS; pick the 2 pilot routers and pin their LibreMesh calls; write <code>sources.yaml</code>; pin Hermes and prove the identity plugin. <b>Gate G1:</b> latency and the certificate plan confirmed; open decisions 1 and 2 answered.</li>
-<li><b>M1 Grounded answers (Jan 11 – Feb 5).</b> Core with rules router, TF-IDF classifier and sessions; pack build; retrieval, writer prompt and checker; 60 cards; text web chat; E1 and E2 in CI. <b>Gate:</b> 90% correct citations, 0 invented answers.</li>
-<li><b>M2 Voice and playbooks (Feb 8 – Mar 5).</b> Voice, pairing, roles; runner and pilot playbooks with E3 on virtual LibreMesh nodes; planning interview; Kiwix compose; Telegram through Hermes. <b>Gate G2:</b> E1–E3 pass on T0.</li>
-<li><b>M3 Image and rehearsal (Mar 8 – Mar 19).</b> arm64 and amd64 images, USB kit, 150 cards, 1-hour soak tests, rehearsal with a new facilitator. <b>Gate:</b> sealed box to 1 service and 2 mesh nodes without the team's help.</li>
-<li><b>Pilot (from Mar 22) and after (May – Jun).</b> 1–2 communities; then cards from traces, LoRA if 300+ reviewed traces, WhatsApp relay, Bahasa and Hindi packs, backups.</li>
+<li><b>M0 Measure and decide (est. Dec 14 – Jan 8).</b> Decision experiments on real hardware: phone bootstrap, one voice transport, the Hermes turn-API go/no-go, power cuts on candidate boot disks, the topology demo on the two-router fixture, ready by mid-M0 (cable flash, identity check, auto-revert, mesh migration, failed-flash recovery), the presence button, field-profile latency. Pick the router model and revision. <b>Gate G1:</b> every experiment decided; open decisions 1, 3, 4 and 5 answered; G1 fails if offline bootstrap, power-cut recovery or router recovery has no solution proven on real hardware.</li>
+<li><b>M1 Vertical slice (est. Jan 11 – Feb 5).</b> On the field hardware: boot, pair with the button, install the service bundle, recover from a power cut. Authority chain, executor and durable workflows; text-and-button chat; 60 cards and templates; E1 and E2 on held-out splits. <b>Gate:</b> the slice survives a power cut at every workflow transition and tells the user what happened.</li>
+<li><b>M2 Mesh, voice and answers (est. Feb 8 – Mar 5).</b> Cable flashing and the two-node mesh on the hardware bench; the chosen voice transport; checked writer sentences for J1 and J6; the J2 calculator; Telegram as G1 decided; a representative champion flashes the pilot revision from the guide, then recovers a deliberately failed flash alone, offline, with only the kit and the guide. <b>Gate G2, first run:</b> E1–E5 pass on the field profile, including E4 voice, latency at p90. G2 passes only after its second run, in M3.</li>
+<li><b>M3 Image and champion rehearsal (est. Mar 8 – Mar 19).</b> First the arm64 image with A/B slots, USB kit and 150 cards; once the image and pack are final, the second G2 run (G2 passes here); then soak tests, a rehearsal with a representative champion on the exact router revision with an unannounced power cut, and a buttons-only rehearsal (no audio, no keyboard, no prepared phone). <b>Pilot gate:</b> the champion completes the essential journey with no facilitator visit, and the buttons-only rehearsal passes.</li>
+<li><b>Pilot (about 6 weeks, from the pilot gate) and after.</b> 1–2 communities; then cards and templates from consented traces, a LoRA only for a measured error class, WhatsApp relay, more languages, web search, pack deltas, amd64, backups.</li>
 </ol>
 </div></section>
 
@@ -234,45 +235,45 @@ footer{padding:30px 0 50px;font:14px/1.6 Inter,system-ui,sans-serif;color:var(--
 <div>
 <h3>Decided</h3>
 <ul class="dl">
-<li>Pi 5 4GB is the floor; bigger boxes get bigger models</li>
-<li>Deterministic core; Hermes is the messaging gateway; optional restricted Hermes loop on T2</li>
-<li>Only allowlisted playbooks act, with plain-words confirmation and rollback</li>
-<li>Web chat and voice on the box; Telegram when online; WhatsApp after the pilot</li>
-<li>pt-BR, es, en in v1; Bahasa Indonesia and Hindi later as language packs</li>
-<li>No source: say so, then offer allowlisted web search or a person</li>
-<li>Flashable images plus a USB kit; plain Docker Compose for services</li>
-<li>Off-the-shelf models first; a LoRA after 300+ reviewed traces</li>
-<li>New repo coolabnet/community-box-agent; community-box stays the corpus source</li>
+<li>Pi 5 8GB (T1) is the field profile and gate target; 4GB is a lab floor test</li>
+<li>Models propose, policy authorizes, a separate executor checks again; no agent loop in the pilot</li>
+<li>Durable workflows, single-use approvals bound to one operation, the box button for R2 and R2-H</li>
+<li>Steps, numbers and compatibility only from cards, facts and templates; the writer only explains</li>
+<li>The box Wi-Fi is the management path; routers are flashed over a cable from the box</li>
+<li>Read-only root with A/B slots, a data partition, SQLite WAL, an RTC cell</li>
+<li>The champion sets up alone: no preflashed routers, no prepared phone, no facilitator visit</li>
+<li>Hermes is an M0 experiment with a hard go/no-go; fallback is a native Telegram adapter</li>
+<li>Roadmap dates are estimates; the champion journey test starts the pilot</li>
 </ul>
 </div>
 <div>
 <h3>Open (each has a default)</h3>
 <ol class="dl">
-<li>Admin identity offline: pairing code at the box</li>
-<li>WhatsApp route: after the pilot, through a relay</li>
-<li>Pilot routers: 2 models buyable in Brazil</li>
-<li>Pilot site, language and champion</li>
-<li>Who curates sources, cards and playbooks</li>
+<li>Admin identity: button plus one-time code, button recovery; who restores a locked-out champion?</li>
+<li>WhatsApp: after the pilot, through a relay; off the G1 path</li>
+<li>Pilot router: one model and revision with a proven recovery procedure</li>
+<li>Pilot site, language, champion and phone model</li>
+<li>Who curates cards, templates, playbooks and signatures</li>
 <li>Licences: only Apache/MIT/CC-BY in the public image</li>
-<li>Sharing traces: only with written community consent</li>
-<li>Telegram audience: members an admin adds</li>
-<li>Pilot hardware: Pi 5 8GB, one 4GB in the lab</li>
+<li>Traces: audit records by default, transcripts only on opt-in, no audio kept</li>
+<li>Telegram: enrolled user ids only; changes approved at the box</li>
+<li>Pilot hardware: resolved, Pi 5 8GB in the field</li>
 </ol>
 </div>
 </div>
 </div></section>
 
 <footer><div class="w">
-Architecture companion to the Community Box Agent spec, December 2026. Built from <a href="https://github.com/coolabnet/community-box">coolabnet/community-box</a>, <a href="https://github.com/luandro/local-hermes">luandro/local-hermes</a> and <a href="https://github.com/luandro/edge-llm-autoinstall">luandro/edge-llm-autoinstall</a>. Memory figures and latencies are estimates until measured in M0.
+Architecture companion to the Community Box Agent spec v0.3, December 2026, after the <a href="reviews/2026-12-12-design-debate.md">design review debate</a>. Built from <a href="https://github.com/coolabnet/community-box">coolabnet/community-box</a>, <a href="https://github.com/luandro/local-hermes">luandro/local-hermes</a> and <a href="https://github.com/luandro/edge-llm-autoinstall">luandro/edge-llm-autoinstall</a>. Memory figures, latencies and dates are estimates until measured or reached.
 </div></footer>
 
 <script>
 {
-const mem=[["OS and Docker",0.5,"#5b6472"],["Agent core",0.15,"#0b4f8a"],["Writer model + 4K cache",0.8,"#1f6fb2"],["Parakeet speech-to-text",0.7,"#3a8fd0"],["Piper voice",0.1,"#6aaee0"],["Community services",1.0,"#2f7d5b"],["Hermes gateway (Telegram on)",0.25,"#c1121f"],["SearXNG (during a search)",0.2,"#e0525b"]];
-const tot=3.7;
+const mem=[["OS and Docker",0.6,"#5b6472"],["Core and executor",0.2,"#0b4f8a"],["Writer + 8K cache",1.8,"#1f6fb2"],["Parakeet speech-to-text",0.7,"#3a8fd0"],["Piper voice",0.1,"#6aaee0"],["e5-small embedder",0.15,"#8cc0e8"],["Fixed reserve",1.0,"#9aa1ad"],["Community services (about 3.05 GB without Hermes)",2.8,"#2f7d5b"],["Hermes gateway (only if it passes G1)",0.25,"#c1121f"]];
+const tot=7.6;
 document.getElementById('mem').innerHTML=mem.map(([n,v,c])=>`<div style="width:${v/tot*100}%;background:${c}" title="${n}: ${v} GB">${v>=0.5?v+' GB':''}</div>`).join('');
 document.getElementById('memlegend').innerHTML=mem.map(([n,v,c])=>`<li><s style="background:${c}"></s><b>${v} GB</b><span>${n}</span></li>`).join('');
-const rows=[["M0 Measure and decide","Gate G1","2026-12-14","2027-01-08",1,0],["M1 Grounded answers","Citation gate","2027-01-11","2027-02-05",1,0],["M2 Voice and playbooks","Gate G2","2027-02-08","2027-03-05",1,0],["M3 Image and rehearsal","Sealed-box gate","2027-03-08","2027-03-19",1,0],["Field pilot","1–2 communities","2027-03-22","2027-04-30",0,1],["After the pilot","LoRA, WhatsApp, packs","2027-05-03","2027-06-25",0,0]];
+const rows=[["M0 Measure and decide","Gate G1 · estimate","2026-12-14","2027-01-08",1,0],["M1 Vertical slice","Power-cut gate · estimate","2027-01-11","2027-02-05",1,0],["M2 Mesh, voice, answers","G2 first run · estimate","2027-02-08","2027-03-05",1,0],["M3 Image and rehearsal","G2 second run, then champion test · estimate","2027-03-08","2027-03-19",1,0],["Field pilot","Starts at the pilot gate","2027-03-22","2027-04-30",0,1],["After the pilot","Cards, packs, relay","2027-05-03","2027-06-25",0,0]];
 const t=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
 const lo=t("2026-12-01"),hi=t("2027-07-01"),pc=s=>((t(s)-lo)/(hi-lo)*100).toFixed(2);
 const mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];

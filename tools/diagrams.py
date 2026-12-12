@@ -61,199 +61,224 @@ class D:
 
 # ---------------------------------------------------------------- 1. system map
 def system_map():
-    d = D("sys", 1240, 890, "One agent core decides every turn; models only transcribe, search and phrase", y0=50)
-    # container
-    d.grp(260, 60, 660, 810, "Community Box · Pi 5 4GB floor · works offline")
-    # left column
-    d.box(20, 105, 200, "Visitor's phone", ["box Wi-Fi or the mesh", "asks, reads guides"])
-    d.box(20, 205, 200, "Admin's phone", ["paired device key", "confirms R1 and R2"])
-    d.box(20, 400, 200, "Bigger box on the mesh", ["T2: NUC or K11", "4–9B writer model", "optional"])
-    # channels
-    d.box(280, 100, 200, "Web chat (PWA)", ["big buttons, read aloud", "HTTPS or Android app"], h=86)
-    d.box(500, 100, 200, "Voice", ["Silero VAD", "Parakeet speech-to-text", "Piper text-to-speech"], h=86)
-    d.box(720, 100, 180, "Hermes gateway", ["Telegram now", "WhatsApp later", "+ identity plugin"], h=86)
+    d = D("sys", 1240, 1010, "Models propose, policy authorizes, the executor acts; a durable workflow records every change", y0=50)
+    d.grp(250, 60, 680, 930, "Community Box · Pi 5 8GB field profile · works offline")
+    # people
+    d.box(20, 100, 200, "Visitor's phone", ["box Wi-Fi", "public answers only"], h=70)
+    d.box(20, 200, 200, "Admin's phone", ["session cookie after pairing", "confirms R1"], h=70)
+    # interaction adapters
+    d.box(270, 100, 190, "Web chat", ["text and big buttons", "plain HTTP, cookie", "voice if M0 picks phone"], h=86)
+    d.box(480, 100, 220, "Box voice and button", ["USB speakerphone", "push to talk", "VAD, Parakeet, Piper"], h=86)
+    d.box(720, 100, 190, "Telegram adapter", ["Hermes or native", "chosen at gate G1"], h=86)
     # core
-    d.grp(280, 214, 620, 256, "Agent core · the only part that decides", cls="core", anchor="start")
-    xs = [290, 495, 700]
-    d.box(xs[0], 252, 190, "Router", ["rules, then TF-IDF", "unsure: offer 2–3 choices"], h=86, cls="b2")
-    d.box(xs[1], 252, 190, "Session and roles", ["visitor · admin · helper", "pairing + allowlist"], h=86, cls="b2")
-    d.box(xs[2], 252, 190, "Turn API", ["web and voice turns", "OpenAI-style endpoint"], h=86, cls="b2")
-    d.box(xs[0], 362, 190, "Grounding checker", ["cited ids were in context", "numbers, commands match"], h=86, cls="b2")
-    d.box(xs[1], 362, 190, "Policy", ["risk classes R0–R3", "confirm, codes, snapshots"], h=86, cls="b2")
-    d.box(xs[2], 362, 190, "Playbook runner", ["check · apply · verify", "rollback, journal"], h=86, cls="b2")
-    # row C
-    d.box(280, 500, 200, "Knowledge", ["1 answer cards (pt/es/en)", "2 facts: apps, routers, state", "3 pack: FTS5 + sqlite-vec", "community notes"], h=112)
-    d.box(500, 500, 200, "Models (localhost)", ["llama-server writer", "T0: Qwen3.5 0.8B, 4K", "e5-small query embedder", "unload under pressure"], h=112)
-    d.box(720, 500, 180, "Online-only helpers", ["SearXNG, on demand", "pack and update sync", "WireGuard client"], h=112)
-    # row D
-    d.box(280, 650, 200, "Compose services", ["Kolibri · FileBrowser Q", "Kiwix + small ZIMs", "local image registry"], h=100)
-    d.box(500, 650, 200, "Local docs site", ["community-box guides", "every citation opens here", "even offline"], h=100)
-    d.box(720, 650, 180, "Firmware store", ["LibreMesh images", "checksums, photo guides", "TFTP for recovery"], h=100)
-    # row E
-    d.box(280, 786, 620, "On-box data", ["journal · traces without personal data · signed knowledge pack · community notes"], h=66)
-    # right column
-    d.box(960, 90, 260, "Telegram user", ["allowlisted number"], h=56)
-    d.box(960, 190, 260, "Internet, when online", ["Telegram Bot API", "allowlisted sites for search", "Coolab: signed updates", "Coolab: Headscale for help"], h=112)
-    d.box(960, 340, 260, "Remote helper", ["invited by an admin", "2-hour window"], h=72)
-    d.box(960, 650, 260, "LibreMesh routers", ["ubus JSON-RPC or SSH", "lime-config, thisnode.info", "flashed with box firmware"], h=100)
-    # arrows - local
-    d.line("M220 143H280"); d.lbl(250, 136, "HTTPS")
-    d.line("M220 243H246V172H280"); d.lbl(248, 196, "paired", "end")
-    d.line("M480 143H500"); d.lbl(490, 136, "audio")
-    d.line("M380 186V214"); d.lbl(388, 204, "turns", "start")
-    d.line("M600 186V214"); d.lbl(608, 204, "text", "start")
-    d.line("M810 186V214"); d.lbl(818, 204, "turn + sender id", "start")
-    d.line("M380 470V500"); d.lbl(388, 490, "retrieve", "start")
-    d.line("M600 470V500"); d.lbl(592, 490, "phrase, ≤1,200 tokens", "end")
-    d.line("M810 470V500"); d.lbl(818, 490, "only after a yes", "start")
-    d.line("M280 443H220"); d.lbl(250, 436, "writer", "middle")
-    # runner bus to services and routers
-    d.line("M710 448V630H380V650", end=True); d.lbl(560, 624, "compose up / down")
-    d.line("M710 630H944V682H960"); d.lbl(870, 624, "ubus / SSH config")
-    d.line("M900 712H960"); d.lbl(930, 705, "images")
+    d.grp(260, 214, 660, 642, "Agent core · models propose, policy authorizes, the executor acts", cls="core")
+    d.box(270, 254, 640, "Conversation state machine", ["dialogue state only · rules, then TF-IDF router · pause, repeat, stop, help at any time"], h=70, cls="b2")
+    # answer side (left)
+    d.box(270, 350, 190, "Knowledge service", ["1 answer cards, templates", "2 facts and live state", "3 pack: FTS5 + sqlite-vec", "community store, local docs"], h=102, cls="b2")
+    d.box(270, 478, 190, "Models (localhost)", ["STT, embedder, writer", "Qwen3.5 2B, 8K context", "output is untrusted"], h=86)
+    d.box(270, 590, 190, "Grounding checker", ["checks every sentence", "only checked ones spoken", "fails: card or a person"], h=86, cls="b2")
+    d.box(270, 702, 190, "Data partition", ["read-only root, A/B slots", "workflow state, journal", "community store, traces", "SQLite WAL, sync FULL"], h=102)
+    # authority chain (centre)
+    d.box(480, 350, 220, "Typed proposal", ["playbook id + typed inputs", "untrusted until checked"], h=70, cls="b2")
+    d.box(480, 446, 220, "Policy and approval", ["roles · pairing · sessions", "single-use approval bound", "to one operation record"], h=86, cls="b2")
+    d.box(480, 558, 220, "Privileged executor", ["own user; holds the keys", "re-checks the approval", "one change at a time"], h=86, cls="b2")
+    d.box(480, 766, 430, "Device adapters", ["compose (service bundles) · box OS and storage", "LibreMesh node: mesh link or service cable"], h=70, cls="b2")
+    # state and presence (right)
+    d.box(720, 350, 190, "Online-only links", ["Telegram, when online", "signed update sync", "WireGuard for help"], h=86)
+    d.box(720, 446, 190, "Presence button", ["pressed at the box", "pairing, recovery, R2"], h=70, cls="b2")
+    d.box(720, 558, 190, "Durable workflow", ["saved before each change", "PREPARED → CONFIRMED", "→ APPLYING → VERIFYING", "→ COMPLETED",
+                                              "power cut: OUTCOME_UNKNOWN", "→ RECOVERING (reads device)", "→ ROLLING_BACK or", "HUMAN_REQUIRED"], h=182, cls="b2")
+    # what the executor touches
+    d.box(270, 880, 190, "Local docs site", ["community-box guides", "citations open offline"], h=86)
+    d.box(480, 880, 220, "Service bundle", ["Kolibri + content fixture", "first user set up", "test: can someone use it?"], h=86)
+    d.box(720, 880, 190, "Firmware and guides", ["pilot router revision", "checksums, photo steps", "recovery procedure"], h=86)
+    # outside, right
+    d.box(960, 90, 260, "Telegram user", ["enrolled by user id + code"], h=56)
+    d.box(960, 180, 260, "Internet, when online", ["Telegram Bot API", "Coolab: signed updates", "Coolab: Headscale for help"], h=96)
+    d.box(960, 310, 260, "Remote helper", ["invited, time-limited, revocable", "1 redacted report", "2 read-only diagnostics", "3 maintenance: rare, button"], h=102)
+    d.box(960, 740, 260, "LibreMesh routers", ["mesh link: box Ethernet", "service cable: USB-Ethernet", "identity: MAC + light blink", "node changes auto-revert"], h=102)
+    # arrows - people and adapters
+    d.line("M220 135H270"); d.lbl(245, 128, "Wi-Fi")
+    d.line("M220 235H246V165H270"); d.lbl(240, 190, "paired", "end")
+    d.line("M365 186V214"); d.line("M590 186V214"); d.line("M815 186V214")
+    d.lbl(598, 204, "turn API v1: event id, identity", "start")
+    # answer side
+    d.line("M365 324V350"); d.lbl(373, 341, "ask", "start")
+    d.line("M365 452V478"); d.lbl(373, 469, "top chunks", "start")
+    d.line("M365 564V590"); d.lbl(373, 581, "sentences", "start")
+    d.line("M460 633H470V324"); d.vlbl(470, 400, "checked only")
+    # authority chain
+    d.line("M590 324V350"); d.lbl(598, 341, "proposes", "start")
+    d.line("M590 420V446"); d.lbl(598, 437, "checked", "start")
+    d.line("M590 532V558"); d.lbl(598, 549, "authorized op", "start")
+    d.line("M590 644V766"); d.lbl(598, 710, "re-checked op", "start")
+    d.line("M720 481H700")
+    d.line("M700 601H720", start=True)
+    # executor reach
+    d.line("M590 836V880"); d.line("M815 836V880")
+    d.line("M910 790H960"); d.lbl(935, 783, "config")
+    d.line("M910 923H944V820H960")
     # internet (dashed)
-    d.line("M1090 146V190", net=True); d.lbl(1098, 172, "messages", "start")
-    d.line("M960 232H930V143H900", net=True); d.vlbl(946, 190, "long poll")
-    d.line("M900 556H942V286H960", net=True, start=True); d.vlbl(953, 470, "search, updates, tunnel")
-    d.line("M1090 340V302", net=True); d.lbl(1098, 326, "joins tunnel", "start")
+    d.line("M1090 146V180", net=True); d.lbl(1098, 166, "messages", "start")
+    d.line("M960 228H938V143H910", net=True); d.vlbl(950, 186, "long poll")
+    d.line("M910 393H948V250H960", net=True, start=True)
+    d.line("M1090 310V276", net=True); d.lbl(1098, 296, "joins tunnel", "start")
     return d
 
 # ---------------------------------------------------------------- 2. turn
 def turn():
-    d = D("turn", 1200, 960, "Most turns never reach the model; when it writes, a checker verifies it")
-    d.box(450, 16, 300, "User speaks or types", ["VAD + Parakeet first if voice"], h=56)
-    d.dia(600, 132, 150, 34, "Playbook waiting for an answer?")
+    d = D("turn", 1200, 960, "Most turns never reach the model; when it writes, each sentence is checked before it is spoken")
+    d.box(450, 16, 300, "User speaks, types or taps", ["box voice: VAD + Parakeet first"], h=56)
+    d.dia(600, 132, 150, 34, "Workflow waiting for a reply?")
     d.box(900, 104, 250, "Fill the blank", ["rules: yes/no, numbers, names"], h=56)
-    d.box(380, 200, 440, "Router", ["rules: greetings, menu numbers, repeat, stop", "then calibrated TF-IDF; unsure: offer 2–3 choices"], h=70, cls="b2")
+    d.box(380, 200, 440, "Router", ["rules: greetings, menu numbers, repeat, pause, stop, help", "then calibrated TF-IDF; unsure: offer 2–3 choices"], h=70, cls="b2")
     L = [20, 252, 484, 716, 948]; W = 210; C = [x + W / 2 for x in L]
-    heads = [("Answer card", ["reviewed text", "voice-ready version"]),
-             ("Fact tool", ["apps.json, router table", "live box state"]),
-             ("Hybrid search", ["FTS5 + vectors, fused", "3 chunks on T0"]),
-             None,
-             ("Pick a playbook", ["visitor: explain only", "admin: continue"])]
+    heads = [("Answer card", ["reviewed, word for word", "voice-ready version"]),
+             ("Fact tool", ["apps, router table, box state", "J2: deterministic calculator"]),
+             ("Concept question", ["J1 and J6 only", "hybrid search, 3–4 chunks"]),
+             ("No card or fact", ["step, number, compatibility:", "the writer never answers"]),
+             ("Action request", ["becomes a typed proposal", "the model cannot run it"])]
     for i, hd in enumerate(heads):
-        if hd: d.box(L[i], 320, W, hd[0], hd[1], h=70)
-    # facts lane
-    d.box(L[1], 420, W, "Template or writer", ["phrases the facts only", "numbers checked"], h=70)
-    # knowledge lane
-    d.dia(C[2], 450, 100, 32, "Score above threshold?")
-    d.box(L[2], 520, W, "Writer drafts JSON", ["answer + cited chunk ids", "grammar-constrained"], h=70)
-    d.dia(C[2], 650, 100, 32, "Checker passes?")
-    d.box(L[2], 730, W, "Show source passage", ["simplified by a template", "\"read the full guide?\""], h=70)
+        d.box(L[i], 320, W, hd[0], hd[1], h=70)
+    # facts lane: templates, never the writer
+    d.box(L[1], 420, W, "Template", ["reviewed wording, per language", "numbers straight from the data"], h=70)
+    # concept lane: writer, checked sentence by sentence
+    d.dia(C[2], 450, 110, 32, "Score above threshold?")
+    d.box(L[2], 520, W, "Writer drafts JSON", ["cited ids first, then", "sentences[], one by one"], h=70)
+    d.dia(C[2], 650, 110, 32, "Sentence passes check?")
+    d.box(L[2], 730, W, "Stop the writer", ["card or template in the", "user's language, or abstain"], h=70)
     # no-source lane
-    d.dia(C[3], 450, 100, 32, "Online, user says yes?")
-    d.box(L[3], 520, W, "Allowlisted search", ["local SearXNG", "site and date named"], h=70)
-    d.box(L[3], 640, W, "No source", ["say so plainly", "offer a person or helper"], h=70)
+    d.box(L[3], 430, W, "No source", ["say so plainly", "offer a person or helper"], h=70)
     # action lane
-    d.box(L[4], 420, W, "Preconditions", ["RAM, disk, router model", "internet if needed"], h=70)
-    d.box(L[4], 510, W, "Ask the blanks", ["one at a time", "buttons offered"], h=70)
-    d.box(L[4], 600, W, "Read plan aloud", ["what, cost, time", "how to undo"], h=70)
-    d.dia(C[4], 715, 100, 32, "Yes (R2: + code)?")
-    d.box(L[4], 776, W, "Run the playbook", ["snapshot (R2), check, apply", "verify; roll back on failure"], h=70)
-    d.box(20, 878, 1160, "Answer shown and spoken, with its source", ["first sentence spoken early · source named · trace logged · frequent questions become new cards"], h=64)
+    d.box(L[4], 420, W, "Ask the blanks", ["typed slots, one at a time", "buttons offered"], h=70)
+    d.box(L[4], 510, W, "Final policy check", ["role, risk, target, inputs,", "RAM, disk; record written"], h=70, cls="b2")
+    d.box(L[4], 600, W, "Read plan aloud", ["what, cost, time, undo", "R2-H: how to recover"], h=70)
+    d.dia(C[4], 715, 110, 32, "Yes? R2, R2-H: button")
+    d.box(L[4], 776, W, "Durable workflow runs it", ["approval used once", "state saved before each step"], h=70, cls="b2")
+    d.box(20, 878, 1160, "Only reviewed or checked words reach the user", ["cards and templates as written · writer sentences one at a time, after the check · source named · audit record kept"], h=64)
     # arrows
     d.line("M600 72V98")
     d.line("M750 132H900"); d.lbl(825, 124, "yes")
     d.line("M600 166V200"); d.lbl(608, 188, "no", "start")
     d.line("M1150 132H1172V545H1158"); d.lbl(1166, 300, "next blank", "end")
     d.line("M600 270V296"); d.line(f"M{C[0]} 296H{C[4]}", end=False)
-    for i in (0, 1, 2, 4): d.line(f"M{C[i]} 296V320")
+    for i in range(5): d.line(f"M{C[i]} 296V320")
     d.line(f"M{C[0]} 390V878")
     d.line(f"M{C[1]} 390V420"); d.line(f"M{C[1]} 490V878")
     d.line(f"M{C[2]} 390V418")
     d.line(f"M{C[2]} 482V520"); d.lbl(C[2] + 8, 506, "yes", "start")
-    d.line(f"M{C[2]+100} 450H{C[3]-100}"); d.lbl(705, 442, "no")
+    d.line(f"M{C[2]+110} 450H{L[3]}"); d.lbl(707, 442, "no")
     d.line(f"M{C[2]} 590V618")
     d.line(f"M{C[2]} 682V730"); d.lbl(C[2] + 8, 712, "fail", "start")
-    d.line(f"M{C[2]+100} 650H705V878"); d.lbl(C[2] + 104, 642, "pass", "start")
+    d.line(f"M{C[2]+110} 650H705V878"); d.lbl(C[2] + 112, 642, "pass: spoken", "start")
     d.line(f"M{C[2]} 800V878")
-    d.line(f"M{C[3]} 482V520"); d.lbl(C[3] + 8, 506, "yes", "start")
-    d.line(f"M{L[3]} 555H{L[2]+W}"); d.lbl(705, 548, "web")
-    d.line(f"M{C[3]+100} 450H937V675H{L[3]+W}"); d.lbl(927, 444, "no", "start")
-    d.line(f"M{C[3]} 710V878")
+    d.line(f"M{C[3]} 390V430"); d.line(f"M{C[3]} 500V878")
     d.line(f"M{C[4]} 390V420"); d.line(f"M{C[4]} 490V510"); d.line(f"M{C[4]} 580V600"); d.line(f"M{C[4]} 670V683")
     d.line(f"M{C[4]} 747V776"); d.lbl(C[4] + 8, 765, "yes", "start")
-    d.lbl(C[4] - 104, 748, "no: nothing runs", "end")
+    d.lbl(C[4] - 116, 748, "no: nothing runs", "end")
     d.line(f"M{C[4]} 846V878")
     return d
 
 # ---------------------------------------------------------------- 3. knowledge
 def knowledge():
-    d = D("kn", 1200, 660, "Curated sources become one signed knowledge pack; what the box learns goes back through review")
+    d = D("kn", 1200, 660, "Reviewed cards and facts answer first; the writer only explains, and each sentence is checked")
     d.grp(10, 10, 420, 640, "Build (CI, online)")
     d.grp(450, 10, 200, 640, "Ship")
     d.grp(670, 10, 520, 640, "On the box")
     steps = [("Sources", ["sources.yaml: URL or repo, licence,", "language, trust tier, refresh"]),
              ("Fetch and convert", ["community-box at a pinned commit,", "LibreMesh, OpenWrt, service docs"]),
              ("Licence gate", ["no licence: refused; share-alike:", "linked; attribution page added"]),
-             ("Chunk", ["split at headings, ~300 tokens;", "heading path, language, URL, date"]),
+             ("Chunk and tag", ["split at headings, ~300 tokens; path,", "language, URL, date, applies-to tags"]),
              ("Embed and index", ["multilingual-e5-small, every tier;", "FTS5 + sqlite-vec"]),
-             ("Add cards and facts", ["reviewed answer cards; apps,", "capacity, router table as JSON"]),
-             ("Sign and version", ["one SQLite file: the knowledge pack", "pinned to its sources"])]
+             ("Add cards, templates, facts", ["reviewed cards and templates per language;", "apps, capacity table, routers as JSON"]),
+             ("Sign and version", ["one SQLite file plus a manifest", "of schema and model versions"])]
     y = 46
     for i, (t, ls) in enumerate(steps):
         d.box(30, y, 380, t, ls, h=72)
         if i < len(steps) - 1: d.line(f"M220 {y+72}V{y+86}")
         y += 86
     last_y = 46 + 86 * 6 + 36
-    for j, (t, ls) in enumerate([("Flashable image", ["arm64 and amd64"]), ("USB kit", ["all tiers, offline"]), ("Signed delta", ["when online"])]):
+    for j, (t, ls) in enumerate([("Flashable image", ["arm64; amd64 later"]), ("USB kit", ["whole pack, offline"]), ("Whole-pack update", ["no deltas in the pilot"])]):
         d.box(470, 250 + j * 110, 160, t, ls, h=56)
     d.line(f"M410 {last_y}H440V278H470", end=True); d.line("M440 388H470"); d.line("M440 498H470")
-    d.line("M630 278H650V388H630", end=False); d.line("M650 498H630", end=False); d.line("M650 388H690")
-    d.box(690, 360, 230, "Pack on the box", ["signature checked", "previous version kept"], h=68)
-    d.box(940, 360, 230, "Query time", ["embed query, BM25 + vectors", "fuse, then threshold"], h=68)
-    d.line("M920 394H940")
-    d.box(690, 480, 230, "Community notes", ["added by admins", "cited as your notes"], h=68)
-    d.box(940, 480, 230, "Web chunks", ["temporary, allowlisted", "site and date named"], h=68)
-    d.line("M920 514H930V412H940")
-    d.line("M1055 480V428")
-    d.box(690, 60, 480, "Review queue", ["traces grouped by frequent question · web pages used · feedback button", "curators approve new cards and sources"], h=68)
-    d.line("M1180 514H1186V94H1170"); d.lbl(1182, 250, "pages used", "end")
-    d.line("M690 94H410"); d.lbl(550, 86, "approved cards and sources")
-    d.line("M1055 360V128"); d.lbl(1063, 250, "traces", "start")
+    d.line("M630 278H650V498H630", end=False); d.line("M630 388H650", end=False); d.line("M650 374H690")
+    # answer order on the box
+    d.box(690, 60, 480, "Review queue", ["frequent questions from consented traces · feedback button", "curators approve new cards, templates and sources"], h=68)
+    order = [("1 Answer card", ["reviewed, per language", "said word for word"]),
+             ("2 Fact + template", ["apps, routers, live box state", "J2: calculator, then review"]),
+             ("3 Pack search", ["for J1 and J6 explanations", "writer; each sentence checked"]),
+             ("4 No source", ["say so in the user's language", "and offer a person"])]
+    for k, (t, ls) in enumerate(order):
+        d.box(940, 160 + 90 * k, 230, t, ls, h=68, cls="b2" if k < 2 else "b")
+    d.line("M1055 228V250"); d.lbl(1063, 243, "no card", "start")
+    d.line("M1055 318V340"); d.lbl(1063, 333, "no fact", "start")
+    d.line("M1055 408V430"); d.lbl(1063, 423, "nothing found", "start")
+    d.box(690, 340, 230, "Pack on the box", ["signature checked", "read-only; previous kept"], h=68)
+    d.line("M920 374H940")
+    d.line("M805 340V194H940"); d.line("M805 284H940")
+    d.box(690, 430, 230, "Community store", ["notes and plans, mutable", "visible to admins by default", "kept across pack updates"], h=86)
+    d.line("M920 473H930V392H940")
+    d.line("M1055 160V128"); d.lbl(1063, 148, "consented traces", "start")
+    d.line("M690 94H410"); d.lbl(550, 86, "approved cards, templates, sources")
+    d.box(690, 560, 480, "Not in the pilot", ["allowlisted web search · pack deltas · serving a model to other boxes"], h=56)
     return d
 
 # ---------------------------------------------------------------- 4. playbook
 def playbook():
-    d = D("pb", 1200, 560, "Every change runs through the same checked, confirmed and reversible path")
+    d = D("pb", 1200, 730, "Every change is a saved workflow: approved once, applied step by step, recovered after a power cut")
     xs = [20, 254, 488, 722, 956]
-    row1 = [("Chosen", ["by router or a button"]), ("Role check", ["admin for R1 and R2"]), ("Preconditions", ["RAM, disk, model, internet"]),
-            ("Ask the blanks", ["typed slots, one at a time"]), ("Read plan aloud", ["what, cost, time, undo"])]
-    for x, (t, ls) in zip(xs, row1): d.box(x, 40, 214, t, ls, h=56)
-    for i in range(4): d.line(f"M{xs[i]+214} 68H{xs[i+1]}")
-    d.box(254, 140, 214, "Explain instead", ["who can do it, how to ask"], h=56, cls="bw")
-    d.box(488, 140, 214, "Say what is missing", ["nothing has changed"], h=56, cls="bw")
-    d.line("M361 96V140"); d.lbl(369, 122, "not admin", "start")
-    d.line("M595 96V140"); d.lbl(603, 122, "fails", "start")
-    d.dia(1063, 250, 110, 36, "Yes? R2: + code")
-    d.line("M1063 96V214")
-    d.box(956, 330, 214, "Cancelled", ["nothing runs"], h=56, cls="bw")
-    d.line("M1063 286V330"); d.lbl(1071, 312, "no", "start")
-    d.box(700, 222, 200, "Snapshot", ["R2 only: config backup"], h=56)
-    d.line("M953 250H900"); d.lbl(926, 242, "yes")
-    d.grp(180, 200, 480, 110, "Step loop, idempotent")
-    d.box(196, 236, 140, "check", ["already done?"], h=56, cls="b2")
-    d.box(350, 236, 140, "apply", ["one change"], h=56, cls="b2")
-    d.box(504, 236, 140, "verify", ["did it work?"], h=56, cls="b2")
-    d.line("M336 264H350"); d.line("M490 264H504")
-    d.line("M700 250H660")
-    d.box(20, 222, 140, "Done", ["all steps verified"], h=56)
-    d.line("M180 250H160")
-    d.box(330, 360, 214, "Roll back", ["undo steps in reverse"], h=56, cls="bw")
-    d.line("M574 310V388H544"); d.lbl(582, 350, "verify fails", "start")
-    d.box(20, 360, 214, "Report plainly", ["what failed, nothing lost"], h=56)
-    d.line("M330 388H234")
-    d.box(20, 470, 1150, "Journal", ["every state, who confirmed, what changed · admins read it · remote helpers see it during a help session"], h=60)
+    row1 = [("Typed proposal", ["from the router or a button", "the model cannot run it"]),
+            ("Role check", ["role and risk class", "visitor: explain only"]),
+            ("Ask the blanks", ["typed slots, one at a time", "buttons offered"]),
+            ("Final policy check", ["inputs, target, RAM, disk,", "power, node identity"]),
+            ("Read plan aloud", ["what, cost, time, undo", "record saved: PREPARED"])]
+    for x, (t, ls) in zip(xs, row1): d.box(x, 40, 214, t, ls, h=70)
+    for i in range(4): d.line(f"M{xs[i]+214} 75H{xs[i+1]}")
+    d.box(254, 150, 214, "Explain instead", ["who can do it, how to ask"], h=56, cls="bw")
+    d.box(722, 150, 214, "Say what is missing", ["nothing has changed"], h=56, cls="bw")
+    d.line("M361 110V150"); d.lbl(369, 134, "not allowed", "start")
+    d.line("M829 110V150"); d.lbl(837, 134, "fails", "start")
+    d.dia(1063, 330, 110, 36, "Yes? R2, R2-H: button")
+    d.line("M1063 110V294")
+    d.box(956, 410, 214, "Cancelled", ["nothing runs"], h=56, cls="bw")
+    d.line("M1063 366V410"); d.lbl(1071, 392, "no", "start")
+    d.box(956, 500, 214, "R2-H: flashing", ["only revisions with a proven", "recovery procedure; steps", "shown first; on failure:", "recover by cable, then a", "new run with a new yes"], h=116)
+    d.box(20, 295, 214, "Approval record", ["actor, target, inputs, risk", "class and state version;", "used once; ends on reboot", "or timeout (boot id + counter)"], h=100)
+    # durable workflow state machine
+    d.grp(250, 230, 680, 395, "Durable workflow · state saved before every side effect")
+    d.box(780, 295, 140, "CONFIRMED", ["approval used once", "change lock taken"], h=70, cls="b2")
+    d.box(610, 295, 140, "APPLYING", ["intent saved first", "then one change"], h=70, cls="b2")
+    d.box(440, 295, 140, "VERIFYING", ["reads the device,", "not the journal"], h=70, cls="b2")
+    d.box(270, 295, 140, "COMPLETED", ["all steps verified", "user told plainly"], h=70, cls="b2")
+    d.box(610, 415, 140, "OUTCOME_UNKNOWN", ["power cut or lost", "link mid-step"], h=70, cls="bw")
+    d.box(440, 415, 140, "RECOVERING", ["on restart, reads", "the real device"], h=70)
+    d.box(270, 415, 140, "ROLLING_BACK", ["R1/R2: undo steps", "or node auto-revert"], h=70)
+    d.box(440, 535, 140, "HUMAN_REQUIRED", ["plain steps and", "photos; a person"], h=70, cls="bw")
+    d.box(270, 535, 140, "ROLLED_BACK", ["nothing half-done", "user told plainly"], h=70)
+    d.box(610, 535, 140, "FAILED", ["closed by an admin", "target needs repair"], h=70, cls="bw")
+    d.line("M953 330H920"); d.lbl(936, 322, "yes")
+    d.line("M780 330H750"); d.line("M610 330H580"); d.line("M440 330H410")
+    d.line("M510 295V278H680V295"); d.lbl(595, 272, "next step; after a reboot, a new yes first")
+    d.line("M680 365V415"); d.lbl(688, 394, "power cut", "start")
+    d.line("M610 450H580")
+    d.line("M510 415V365"); d.lbl(518, 394, "change found", "start")
+    d.line("M440 450H410")
+    d.line("M460 365V385H340V415"); d.lbl(400, 380, "fails")
+    d.line("M490 485V535"); d.lbl(482, 514, "cannot tell", "end")
+    d.line("M550 535V485"); d.lbl(558, 514, "steps done", "start")
+    d.line("M580 570H610")
+    d.line("M340 485V535")
+    d.box(20, 650, 1150, "Journal", ["every state change, who approved, what changed · admins read it · helpers see it only during a help session"], h=60)
     return d
 
 # ---------------------------------------------------------------- 5. libremesh
 def mesh():
-    d = D("mesh", 1200, 360, "From a plan to a working mesh, the person acts and the box guides and checks")
-    cols = ["Plan", "Buy", "Get firmware", "Flash", "Discover", "Configure", "Check"]
-    person = [["Answers: houses,", "distance, power,", "budget"], ["Buys the 2", "pinned router", "models"], ["Connects router", "to the box", "by cable"],
-              ["Follows photo", "steps, answers", "yes or no"], ["Powers router", "at its spot"], ["Says yes plus", "the code (R2)"], ["Asks: is the", "school connected?"]]
-    box = [["Drafts nodes,", "models, places,", "shopping list"], None, ["Serves the right", "LibreMesh image", "and checksum"],
-           ["Checks what it", "can; TFTP if", "recovery needed"], ["Finds the node", "at thisnode.info"], ["Sets name, SSID", "and key, ubus", "or SSH"], ["Reads neighbours", "and signal,", "read-only"]]
+    d = D("mesh", 1200, 530, "From a plan to a working mesh: the phone stays on the box Wi-Fi, and routers are flashed over a cable from the box")
+    cols = ["Plan", "Buy", "Cable up", "Flash", "Place", "Configure", "Check"]
+    person = [["Answers: houses,", "distance, power,", "budget"], ["Buys the pinned", "router model and", "revision"], ["Plugs the cable", "from the box into", "the router"],
+              ["Presses the box", "button; follows", "photo steps"], ["Powers the router", "at its spot"], ["Says yes, presses", "the box button"], ["Asks: is the", "school connected?"]]
+    box = [["Calculator: nodes,", "models, list; a", "facilitator reviews"], None, ["Reads model and", "revision over", "the cable"],
+           ["R2-H: uploads the", "image; recovery", "mode if it fails"], ["Finds the node by", "its MAC, blinks", "its light to check"], ["R2: name, SSID,", "key; auto-revert", "unless confirmed"], ["Reads neighbours", "and signal,", "read-only"]]
     x0, w, g = 140, 138, 14
     d.add('<text class="gt" x="20" y="118">Person</text><text class="gt" x="20" y="250">Box</text>')
     for i, c in enumerate(cols):
@@ -265,7 +290,17 @@ def mesh():
             d.line(f"M{x+w} 110H{x+w+g}")
             if box[i] and box[i+1]: d.line(f"M{x+w} 250H{x+w+g}")
         if box[i]: d.line(f"M{x+w/2} 160V200", start=True)
-    d.lbl(600, 340, "Each box step is a playbook: R0 checks run freely; configuring a node is R2 (confirmation, code, snapshot).")
+    d.lbl(600, 332, "Each box step is a playbook: checks are R0; flashing is R2-H; configuring a node is R2 with auto-revert.")
+    # topology during setup
+    d.add('<text class="gt" x="20" y="368">Topology during setup: the phone stays on the box Wi-Fi; the box reaches routers by cable or over the mesh</text>')
+    d.box(20, 395, 170, "Phone", ["box Wi-Fi only", "never joins a router"], h=70)
+    d.box(280, 380, 220, "Box (Pi 5 8GB)", ["own Wi-Fi: management path", "built-in Ethernet: mesh link", "USB-Ethernet: service cable"], h=100, cls="b2")
+    d.box(600, 380, 220, "Router being flashed", ["stock firmware, on the cable", "identity read: MAC, board", "recovery mode if a flash fails"], h=100)
+    d.box(920, 380, 250, "Mesh nodes", ["first node: wired to the box", "changes auto-revert unless", "the box confirms them", "identity: MAC + light blink"], h=100)
+    d.line("M190 430H280", start=True); d.lbl(235, 423, "box Wi-Fi")
+    d.line("M500 415H600"); d.lbl(550, 408, "service cable")
+    d.line("M820 430H920"); d.lbl(870, 423, "flashed")
+    d.line("M390 480V505H1045V480"); d.lbl(720, 498, "mesh link: the box's own Ethernet")
     return d
 
 

@@ -1,17 +1,17 @@
 # ADR 0002: Hermes is the messaging gateway; its agent loop is optional and restricted
 
-Status: Accepted · 2026-12-12
+Status: Superseded by [ADR 0018](0018-turn-api-and-hermes-experiment.md) · 2026-12-12
 
 ## Context
 
 Hermes gives Telegram (and later WhatsApp) with voice notes, but its agent loop would allow free tool use, and a model endpoint does not receive the sender's identity.
 
-## Decision
+## Decision (v0.2, superseded)
 
-Hermes runs as the messaging gateway on every tier and calls the agent core as an OpenAI-compatible model. The core never returns tool calls, so each message is one hop. A small Hermes plugin adds platform and user id to each turn. Hermes memory is off. On T2 only, an optional Hermes loop may be used for open-ended planning with playbook and read-only tools, no terminal toolset, and its answers pass the grounding checker. The Hermes version is pinned.
+Hermes ran as the messaging gateway on every tier and called the core as an OpenAI-compatible model, with a plugin adding the sender id. An optional Hermes loop on T2 could plan with playbook and read-only tools.
 
-## Consequences
+## Why it was superseded
 
-Same rules on every channel. M0 must prove the identity plugin on the pinned version; CI keeps testing it.
+A model endpoint has no event ids, dedupe, ordering, buttons or messages the box sends on its own, so one inference call is not one delivered message. The T2 loop contradicted ADR 0001. v0.3 keeps Hermes only as an M0 experiment against a versioned turn API, with a hard go/no-go, and drops the T2 loop from the pilot.
 
 See [SPEC.md](../SPEC.md).

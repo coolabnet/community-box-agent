@@ -1,17 +1,17 @@
 # ADR 0006: Pi 5 4GB is the floor; the pilot buys 8GB
 
-Status: Accepted (pilot hardware is open decision 9) · 2026-12-12
+Status: Superseded by [ADR 0017](0017-field-profile.md) · 2026-12-12
 
 ## Context
 
 The T0 memory budget is about 3.7 GB with the assistant using about 2.25 GB, leaving about 1 GB for services.
 
-## Decision
+## Decision (v0.2, superseded)
 
-Tier profiles (T0 Pi 5 4GB, T1 8–16GB boards, T2 NUC/K11) choose models, context and residency. Parakeet unloads under memory pressure; SearXNG and the Hermes gateway run only when needed. The pilot buys Pi 5 8GB boxes and keeps one 4GB box in the lab as the tested floor.
+Tier profiles chose models, context and residency. The proposed test and field profiles differed.
 
-## Consequences
+## Why it was superseded
 
-All figures are estimates until M0 measures them on real hardware.
+The gates would have tested a configuration the field would not run. The owner decided on 2026-12-12 (open decision 9) that the Pi 5 8GB with the T1 profile is the field configuration and the gate target, and that 4GB is a lab-only floor test.
 
 See [SPEC.md](../SPEC.md).

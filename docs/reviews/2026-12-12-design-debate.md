@@ -50,3 +50,15 @@ Round 2 cross-exam: Opus 18 AGREE / 6 PARTLY / 0 DISAGREE; Codex 11 AGREE / 9 PA
 Codex's go/no-go criterion, adopted as the pilot gate: **a representative champion completes the essential journey on the actual field hardware, without internet, including recovery from an unexpected interruption — with no facilitator visit.** Under the champion-solo constraint this gate is the whole pilot thesis.
 
 Full transcripts: `/tmp/cba-r1-codex.out`, `/tmp/cba-r1-claude.out`, `/tmp/cba-r2-codex.out`, `/tmp/cba-r2-claude.out` (session scratch — copy retained in this file's git history summary).
+
+## v0.3 convergence loop (2026-12-12, after this debate)
+
+Opus 5.5 drafted spec v0.3 (SPEC.md rewrite, ADRs 0001–0010 amended, new ADRs 0011–0018, diagrams.py + template rewritten, page and SVGs regenerated). Codex GPT-6.3-Astra then review-gated it:
+
+- Round 3 (draft review): 11 MUST-FIX / 5 NICE — REJEITA. Render clean (byte-identical re-run).
+- Fix pass 1: 16/16 applied (owner defaults accepted: G2 runs twice — second run on the final image is M3's first task; new `FAILED` end state closed by an admin at the box; fresh yes to resume a paused run; event ids 7 d, opted-in transcripts ≤ 90 d, ≤ 2 retries per step, 3 recovery attempts before asking for a person).
+- Round 4 (verify): 11 PASS / 5 FAIL — voice-as-authenticator gap, retry-vs-rollback table conflict, outbox exactly-once claim, G2 roadmap placement, feedback-report retention.
+- Fix pass 2: 5/5 applied + R2-H diagram label corrected (cable recovery, then a new run with a new yes).
+- Round 5 (verify): 6 PASS / 0 FAIL — **VERDICT: APROVA**.
+
+Result: spec v0.3 merged. M0 may proceed; M1 acceptance is gated on the champion-solo essential-journey test (offline, including power-cut recovery and failed-flash recovery, no facilitator visit).
