@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community Box Agent architecture</title>
+<meta name="claude:search" content="An illustrated architecture map of the Community Box Agent, a local-first assistant that helps communities build LibreMesh networks and community servers. Detailed diagrams show the system, how a turn is answered, the knowledge pipeline, the playbook safety path, the mesh setup journey, hardware tiers and the roadmap. It reads like a technical design poster with a scientific-plate style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#4a5160,#a3a9b6);--line:light-dark(#c9ccd3,#39404c);--line2:light-dark(#6b7280,#8d94a1);--card:light-dark(#ffffff,#151a22);--tint:light-dark(#f4f5f7,#161b23);--prus:light-dark(#0b4f8a,#72b4f0);--corebg:light-dark(#eaf2fa,#14283d);--carm:light-dark(#c1121f,#ff737c);--warnbg:light-dark(#fbefef,#2b1719)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:clamp(24px,3.2vw,34px);margin-bottom:10px}
+p{max-width:70ch;margin:0 0 12px}
+a{color:var(--prus)}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);padding:40px 0 28px}
+header h1{font-size:clamp(32px,5vw,52px);max-width:22ch}
+.lead{font-size:19px;max-width:62ch;margin:16px 0 18px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;font:14px/1.4 Inter,system-ui,sans-serif;color:var(--mute)}
+.facts b{display:block;font-size:22px;color:var(--ink);font-family:Literata,serif}
+</style>
+<header>
+<div class="w">
+<h1>Community Box Agent: one core decides, small models only phrase</h1>
+<p class="lead">A local-first assistant on a Raspberry Pi 5 or larger that helps people with little digital experience start a LibreMesh network and a community server. It answers only from cited sources and changes the box only through confirmed, reversible playbooks.</p>
+<div class="facts">
+<span><b>Pi 5 4GB</b>tested floor (pilot buys 8GB)</span>
+<span><b>pt · es · en</b>text and voice in v1</span>
+<span><b>4 knowledge layers</b>cards, facts, pack, allowlisted web</span>
+<span><b>R0–R3</b>risk classes for every action</span>
+<span><b>Mar 22, 2027</b>field pilot starts</span>
+</div>
+</div>
+</header>
+
+<style>
+nav{position:static;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+@media(min-width:900px){nav{position:sticky;top:0}}
+nav .scroll{display:flex;gap:4px;padding:8px 20px;max-width:1240px;margin:0 auto;font:14px Inter,system-ui,sans-serif}
+nav a{flex:none;padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--ink)}
+nav a:hover,nav a:focus-visible{background:var(--tint);outline:2px solid var(--prus);outline-offset:-2px}
+</style>
+<nav aria-label="Sections"><div class="scroll">
+<a href="#map">System</a><a href="#turn">A turn</a><a href="#knowledge">Knowledge</a><a href="#playbooks">Playbooks</a><a href="#mesh">Mesh setup</a><a href="#tiers">Tiers and memory</a><a href="#boot">First boot</a><a href="#roadmap">Roadmap</a><a href="#decisions">Decisions</a>
+</div></nav>
+
+<style>
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+figure{margin:18px 0 0}
+figcaption{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute);max-width:80ch;margin-top:10px}
+.d{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
+.d text{fill:var(--ink)}
+.d .t{font-size:13px;font-weight:600}
+.d .s{font-size:11.5px;fill:var(--mute)}
+.d .s.ink{fill:var(--ink)}
+.d .gt{font-size:13px;font-weight:600;fill:var(--mute)}
+.d .lbl{font-size:11px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.d .b{fill:var(--card);stroke:var(--line2);stroke-width:1.2}
+.d .b2{fill:var(--card);stroke:var(--prus);stroke-width:1.2}
+.d .bw{fill:var(--warnbg);stroke:var(--carm);stroke-width:1.2}
+.d .grp{fill:var(--tint);stroke:var(--line);stroke-width:1}
+.d .core{fill:var(--corebg);stroke:var(--prus);stroke-width:2}
+.d .ln{fill:none;stroke:var(--line2);stroke-width:1.3}
+.d .ln.net{stroke:var(--carm);stroke-dasharray:5 4}
+.d .mk{fill:var(--line2)}.d .mkn{fill:var(--carm)}
+.wide{overflow-x:auto}
+.wide .d{min-width:760px}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;font:13px Inter,system-ui,sans-serif;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:26px;height:0;border-top:2px solid var(--line2);vertical-align:middle;margin-right:6px}
+.key i.n{border-top:2px dashed var(--carm)}
+.key i.c{height:12px;border:2px solid var(--prus);background:var(--corebg)}
+.key i.wr{height:12px;border:1.5px solid var(--carm);background:var(--warnbg)}
+</style>
+
+<section id="map"><div class="w">
+<h2>The system on one box</h2>
+<p>Every channel feeds one agent core. The core picks a path, asks the knowledge layers for facts, lets the writer model phrase them, and runs playbooks for changes. Only the dashed red links need internet.</p>
+<figure>
+<div class="wide">{{sys}}</div>
+<div class="key"><span><i></i>works offline, on the box or the mesh</span><span><i class="n"></i>needs internet</span><span><i class="c"></i>agent core part</span></div>
+<figcaption>System architecture. Hermes calls the core as if it were a model, and a small plugin adds the sender's identity, so Telegram follows the same rules as the web chat. A T2 box on the mesh can lend its bigger writer model through the core's authenticated endpoint.</figcaption>
+</figure>
+</div></section>
+
+<section id="turn"><div class="w">
+<h2>How one turn is answered</h2>
+<p>Rules handle the most common turns with no model at all. The writer model sees at most about 1,200 tokens on T0, and a checker rejects any answer that adds a fact its sources do not contain.</p>
+<figure>
+<div class="wide">{{turn}}</div>
+<figcaption>Turn pipeline. A playbook that is waiting for an answer keeps the conversation until it ends or the user says "stop". Web results are allowed only when online and only after the user agrees.</figcaption>
+</figure>
+</div></section>
+
+<section id="knowledge"><div class="w">
+<h2>Knowledge: built once, shipped signed, improved by review</h2>
+<p>Sources are converted, licence-checked, chunked and embedded in CI into one signed SQLite file. Every tier uses the same embedding model, so one pack serves every box. What the box learns in use goes back only through curator review.</p>
+<figure>
+<div class="wide">{{kn}}</div>
+<figcaption>Knowledge pipeline. Answer order on the box: reviewed cards, then structured facts, then document retrieval, then allowlisted web. Below the retrieval threshold, the answer is "I don't have a source for that."</figcaption>
+</figure>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font:14px/1.45 Inter,system-ui,sans-serif;margin-top:18px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute)}
+td:first-child{font-weight:600;white-space:nowrap}
+.r3 td:first-child{color:var(--carm)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section id="playbooks"><div class="w">
+<h2>Playbooks: the only way to change anything</h2>
+<p>The model can choose a playbook and fill its blanks. It never writes commands. A plain runner executes reviewed YAML, step by step, and every step can be checked and undone.</p>
+<figure>
+<div class="wide">{{pb}}</div>
+<div class="key"><span><i class="wr"></i>stops without changing anything</span></div>
+<figcaption>Playbook lifecycle. Steps are idempotent, so a playbook can be rerun after a power cut.</figcaption>
+</figure>
+<table class="stack">
+<thead><tr><th>Risk class</th><th>Examples</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>R0 read-only</td><td>box health, service status, list mesh nodes</td><td>Runs without asking, for anyone</td></tr>
+<tr><td>R1 reversible</td><td>install a catalog service, rename a node</td><td>Admin, read-back, one clear yes</td></tr>
+<tr><td>R2 disruptive</td><td>change mesh SSID or key, flash a router, remove a service</td><td>Admin, read-back, yes plus a code, snapshot first</td></tr>
+<tr class="r3"><td>R3 never by agent</td><td>factory reset, deleting community data, opening ports to the internet</td><td>The agent explains and points to a person</td></tr>
+</tbody></table>
+<p style="margin-top:14px;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute)">Pilot playbooks: <code>svc.install</code> · <code>svc.status</code> · <code>svc.remove</code> (Kolibri, FileBrowser Quantum, Kiwix) · <code>mesh.plan</code> · <code>mesh.firmware.prepare</code> · <code>mesh.flash.guide</code> · <code>mesh.node.discover</code> · <code>mesh.node.configure</code> · <code>mesh.health</code> · <code>box.health</code> · <code>box.storage</code> · <code>assist.open</code> · <code>assist.close</code></p>
+</div></section>
+
+<section id="mesh"><div class="w">
+<h2>Setting up the mesh, step by step</h2>
+<p>The person does the physical work. The box plans, serves the right firmware, checks what it can see, and makes the configuration changes after a confirmation.</p>
+<figure>
+<div class="wide">{{mesh}}</div>
+<figcaption>LibreMesh journey for one pilot router model. Firmware is built ahead of time through the LibreMesh firmware selector with the community's network profile, then served offline by the box.</figcaption>
+</figure>
+</div></section>
+
+<style>
+.mem{display:flex;height:46px;border-radius:8px;overflow:hidden;margin-top:18px;font:12px/1.2 Inter,system-ui,sans-serif}
+.mem div{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px;color:#fff;border-right:2px solid var(--bg)}
+.mem div:last-child{border-right:0}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 20px;font:13.5px/1.4 Inter,system-ui,sans-serif;margin-top:12px;padding:0;list-style:none}
+.legend li{display:flex;gap:8px;align-items:baseline}
+.legend s{flex:none;width:12px;height:12px;border-radius:3px;text-decoration:none;transform:translateY(1px)}
+.legend b{font-weight:600;min-width:3.2em}
+</style>
+<section id="tiers"><div class="w">
+<h2>Same code on every box; the tier picks the models</h2>
+<p>A tier profile chosen at boot sets the writer model, context size and which models stay loaded. Every figure is an estimate that milestone M0 measures on real hardware.</p>
+<table class="stack">
+<thead><tr><th>Tier</th><th>Hardware</th><th>Writer model</th><th>Context</th><th>Agent mode</th></tr></thead>
+<tbody>
+<tr><td>T0 floor</td><td>Pi 5 4GB</td><td>Qwen3.5 0.8B Q4_K_M, about 0.5 GB</td><td>4K</td><td>Deterministic core</td></tr>
+<tr><td>T1</td><td>Pi 5 8GB, ZimaBoard 8GB, N95/N100 16GB</td><td>Qwen3.5 2B Q4_K_M, about 1.3 GB (LFM3-1.7B-hermes opt-in)</td><td>8K</td><td>Deterministic core</td></tr>
+<tr><td>T2</td><td>Intel NUC, GMKtec K11</td><td>4–9B model, Gemma 4 E4B default (licence to check)</td><td>16–32K</td><td>Core plus optional Hermes loop with playbook and read-only tools; lends its model to T0 boxes</td></tr>
+</tbody></table>
+<h3 style="font-size:20px;margin-top:30px">T0 memory budget, about 3.7 GB usable</h3>
+<div class="mem" id="mem" role="img" aria-label="T0 memory: assistant 2.25 GB, services 1.0 GB, online helpers 0.45 GB"></div>
+<ul class="legend" id="memlegend"></ul>
+<p style="margin-top:14px;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute)">Swap is zram only. When memory pressure rises, Parakeet unloads after 5 idle minutes, then T0 falls back to a smaller speech model. The pilot buys Pi 5 8GB boxes for headroom.</p>
+</div></section>
+
+<style>
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;counter-reset:s}
+.steps li{counter-increment:s;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--tint);font:14px/1.4 Inter,system-ui,sans-serif}
+.steps li::before{content:counter(s);display:block;font:600 22px Literata,serif;color:var(--prus);margin-bottom:4px}
+</style>
+<section id="boot"><div class="w">
+<h2>First boot is a fixed wizard, with no model involved</h2>
+<p>The box opens its own Wi-Fi hotspot. Its name and QR code are on a sticker. Joining it opens the chat.</p>
+<ol class="steps">
+<li>Choose the language by tapping a flag or saying it</li>
+<li>Set the clock from the phone (the Pi 5 clock resets without its battery)</li>
+<li>Pair the first admin with the code shown on the box</li>
+<li>Name the community and the box</li>
+<li>Check tier, storage and power; say what the box can do</li>
+<li>Connect to the internet, optionally</li>
+<li>Start planning the network</li>
+</ol>
+<p style="margin-top:16px">Remote help: an admin says "call for help" and the box opens an outbound WireGuard tunnel to a Coolab Headscale server for 2 hours. A banner shows while a helper is connected. Allies with a KVM device use the same tunnel. Helpers suggest; an admin on site confirms R2 actions.</p>
+</div></section>
+
+<style>
+.tl{margin-top:20px;font:13.5px/1.3 Inter,system-ui,sans-serif}
+.tl .ax,.tl .row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px;align-items:center}
+.tl .row{padding:7px 0;border-bottom:1px solid var(--line)}
+.tl .track{position:relative;height:22px}
+.tl .ticks{position:relative;height:20px;color:var(--mute);font-size:12px}
+.tl .ticks span{position:absolute;transform:translateX(-50%)}
+.tl .bar{position:absolute;top:4px;height:14px;border-radius:7px;background:var(--tint);border:1.5px solid var(--line2)}
+.tl .bar.hot{background:var(--corebg);border-color:var(--prus)}
+.tl .gate{position:absolute;top:3px;width:14px;height:14px;background:var(--carm);transform:translateX(-50%) rotate(45deg)}
+.tl .name b{display:block}
+.tl .name small{color:var(--mute)}
+.gates{margin-top:14px;font:14px/1.5 Inter,system-ui,sans-serif}
+.gates li{margin-bottom:6px}
+</style>
+<section id="roadmap"><div class="w">
+<h2>Three build milestones, then a field pilot on March 22, 2027</h2>
+<p>Each milestone ends with a gate, and work does not move on until the gate passes.</p>
+<div class="tl" id="tl" role="img" aria-label="Roadmap from December 2026 to June 2027"></div>
+<ol class="gates">
+<li><b>M0 Measure and decide (Dec 14 – Jan 8).</b> Create this repo; measure T0 latency and memory on a real Pi 5 4GB; test microphone over HTTPS; pick the 2 pilot routers and pin their LibreMesh calls; write <code>sources.yaml</code>; pin Hermes and prove the identity plugin. <b>Gate G1:</b> latency and the certificate plan confirmed; open decisions 1 and 2 answered.</li>
+<li><b>M1 Grounded answers (Jan 11 – Feb 5).</b> Core with rules router, TF-IDF classifier and sessions; pack build; retrieval, writer prompt and checker; 60 cards; text web chat; E1 and E2 in CI. <b>Gate:</b> 90% correct citations, 0 invented answers.</li>
+<li><b>M2 Voice and playbooks (Feb 8 – Mar 5).</b> Voice, pairing, roles; runner and pilot playbooks with E3 on virtual LibreMesh nodes; planning interview; Kiwix compose; Telegram through Hermes. <b>Gate G2:</b> E1–E3 pass on T0.</li>
+<li><b>M3 Image and rehearsal (Mar 8 – Mar 19).</b> arm64 and amd64 images, USB kit, 150 cards, 1-hour soak tests, rehearsal with a new facilitator. <b>Gate:</b> sealed box to 1 service and 2 mesh nodes without the team's help.</li>
+<li><b>Pilot (from Mar 22) and after (May – Jun).</b> 1–2 communities; then cards from traces, LoRA if 300+ reviewed traces, WhatsApp relay, Bahasa and Hindi packs, backups.</li>
+</ol>
+</div></section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-top:10px}
+.cols h3{font-size:20px;margin:6px 0 10px}
+.dl{font:14.5px/1.5 Inter,system-ui,sans-serif;padding-left:20px;margin:0}
+.dl li{margin-bottom:8px}
+footer{padding:30px 0 50px;font:14px/1.6 Inter,system-ui,sans-serif;color:var(--mute)}
+</style>
+<section id="decisions"><div class="w">
+<h2>Decided, and still open</h2>
+<div class="cols">
+<div>
+<h3>Decided</h3>
+<ul class="dl">
+<li>Pi 5 4GB is the floor; bigger boxes get bigger models</li>
+<li>Deterministic core; Hermes is the messaging gateway; optional restricted Hermes loop on T2</li>
+<li>Only allowlisted playbooks act, with plain-words confirmation and rollback</li>
+<li>Web chat and voice on the box; Telegram when online; WhatsApp after the pilot</li>
+<li>pt-BR, es, en in v1; Bahasa Indonesia and Hindi later as language packs</li>
+<li>No source: say so, then offer allowlisted web search or a person</li>
+<li>Flashable images plus a USB kit; plain Docker Compose for services</li>
+<li>Off-the-shelf models first; a LoRA after 300+ reviewed traces</li>
+<li>New repo coolabnet/community-box-agent; community-box stays the corpus source</li>
+</ul>
+</div>
+<div>
+<h3>Open (each has a default)</h3>
+<ol class="dl">
+<li>Admin identity offline: pairing code at the box</li>
+<li>WhatsApp route: after the pilot, through a relay</li>
+<li>Pilot routers: 2 models buyable in Brazil</li>
+<li>Pilot site, language and champion</li>
+<li>Who curates sources, cards and playbooks</li>
+<li>Licences: only Apache/MIT/CC-BY in the public image</li>
+<li>Sharing traces: only with written community consent</li>
+<li>Telegram audience: members an admin adds</li>
+<li>Pilot hardware: Pi 5 8GB, one 4GB in the lab</li>
+</ol>
+</div>
+</div>
+</div></section>
+
+<footer><div class="w">
+Architecture companion to the Community Box Agent spec, December 2026. Built from <a href="https://github.com/coolabnet/community-box">coolabnet/community-box</a>, <a href="https://github.com/luandro/local-hermes">luandro/local-hermes</a> and <a href="https://github.com/luandro/edge-llm-autoinstall">luandro/edge-llm-autoinstall</a>. Memory figures and latencies are estimates until measured in M0.
+</div></footer>
+
+<script>
+{
+const mem=[["OS and Docker",0.5,"#5b6472"],["Agent core",0.15,"#0b4f8a"],["Writer model + 4K cache",0.8,"#1f6fb2"],["Parakeet speech-to-text",0.7,"#3a8fd0"],["Piper voice",0.1,"#6aaee0"],["Community services",1.0,"#2f7d5b"],["Hermes gateway (Telegram on)",0.25,"#c1121f"],["SearXNG (during a search)",0.2,"#e0525b"]];
+const tot=3.7;
+document.getElementById('mem').innerHTML=mem.map(([n,v,c])=>`<div style="width:${v/tot*100}%;background:${c}" title="${n}: ${v} GB">${v>=0.5?v+' GB':''}</div>`).join('');
+document.getElementById('memlegend').innerHTML=mem.map(([n,v,c])=>`<li><s style="background:${c}"></s><b>${v} GB</b><span>${n}</span></li>`).join('');
+const rows=[["M0 Measure and decide","Gate G1","2026-12-14","2027-01-08",1,0],["M1 Grounded answers","Citation gate","2027-01-11","2027-02-05",1,0],["M2 Voice and playbooks","Gate G2","2027-02-08","2027-03-05",1,0],["M3 Image and rehearsal","Sealed-box gate","2027-03-08","2027-03-19",1,0],["Field pilot","1–2 communities","2027-03-22","2027-04-30",0,1],["After the pilot","LoRA, WhatsApp, packs","2027-05-03","2027-06-25",0,0]];
+const t=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+const lo=t("2026-12-01"),hi=t("2027-07-01"),pc=s=>((t(s)-lo)/(hi-lo)*100).toFixed(2);
+const mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const ticks=["2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01"];
+let h=`<div class="ax"><span></span><div class="ticks">${ticks.map(d=>`<span style="left:${pc(d)}%">${mon[+d.slice(5,7)-1]}</span>`).join('')}</div></div>`;
+h+=rows.map(([n,g,a,b,gate,hot])=>`<div class="row"><div class="name"><b>${n}</b><small>${g}</small></div><div class="track"><div class="bar${hot?' hot':''}" style="left:${pc(a)}%;width:${(pc(b)-pc(a)).toFixed(2)}%"></div>${gate?`<div class="gate" style="left:${pc(b)}%" title="${g}"></div>`:''}</div></div>`).join('');
+document.getElementById('tl').innerHTML=h;
+}
+</script>
+</body>
+</html>
