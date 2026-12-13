@@ -24,6 +24,7 @@ Design stage, spec v0.3. Milestone M0 runs the decision experiments on real hard
 - [coolabnet/community-box](https://github.com/coolabnet/community-box): docs, service compose files and the applications catalog, used as the knowledge source
 - [luandro/local-hermes](https://github.com/luandro/local-hermes): lab for small-model serving and evaluation
 - [luandro/edge-llm-autoinstall](https://github.com/luandro/edge-llm-autoinstall): hardware detection, model profiles and the offline USB kit
+- [coolabnet/mesha](https://github.com/coolabnet/mesha): the earlier agent prototype, superseded by this repo. Reuse its LibreMesh read-only collectors (`adapters/mesh/`), rollout scripts with drift check and rollback (`skills/mesh-rollout/`), service compose files, playbook drafts and known-issue notes
 
 ## Diagrams
 
