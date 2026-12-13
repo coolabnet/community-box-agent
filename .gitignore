@@ -1,1 +1,3 @@
 corpus/knowledge-pack.sqlite3
+__pycache__/
+*.pyc
