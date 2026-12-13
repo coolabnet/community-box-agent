@@ -11,7 +11,7 @@ v0.2 put flashing, mesh key changes and service removal in one class with a snap
 - R0 read-only: runs freely; visitors see public information only.
 - R1 reversible on the box (install or remove a bundle, data kept): admin plus one single-use yes.
 - R2 disruptive (node name, mesh SSID or key): yes plus the box button, verified node identity, timed auto-revert on the node; a mesh-wide change is one migration over every node.
-- R2-H guided, not reversible by the box (flashing): yes plus the box button, only for a router revision whose recovery procedure was proven on the bench and by a representative champion, who recovers a deliberately failed flash alone, offline, with only the kit and the guide, before gate G2 passes; recovery steps shown first.
+- R2-H guided, not reversible by the box (flashing): yes plus the box button, only for a router revision whose recovery procedure was proven on the bench and by a representative champion, who recovers a deliberately failed flash alone, offline, with only the kit and the guide, before gate G2 passes; recovery steps shown first. A failed or uncertain flash goes straight to guided cable recovery and is never retried; flashing again is a new run with a new yes.
 - R3 never by agent.
 
 ## Consequences

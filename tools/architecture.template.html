@@ -99,7 +99,7 @@ figcaption{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute);max-width:
 <p>Rules handle the most common turns with no model at all. Steps, numbers and compatibility come from cards, facts and templates. The writer only explains concepts and services, and each of its sentences is checked before it is spoken. The checker catches some errors; it does not prove truth, which is why the writer never gives instructions.</p>
 <figure>
 <div class="wide">{{turn}}</div>
-<figcaption>Turn pipeline. Dialogue state is short-lived; workflow state is saved on disk. "Stop" depends on the phase: before the yes it cancels, during R1 or R2 the box finishes or undoes the step before pausing. An R2-H flash must finish or go through guided recovery. When a sentence fails the check, the writer stops and the user gets a card or template in their own language, or "I don't have a source" and a person.</figcaption>
+<figcaption>Turn pipeline. Dialogue state is short-lived; workflow state is saved on disk. "Stop" depends on the phase: before the first yes it cancels, during R1 or R2 the box finishes or undoes the step before pausing. An R2-H flash must finish or go through guided recovery. A resumed run is never cancelled: stop keeps it paused with its finished steps and the lock, and no rolls those steps back. When a sentence fails the check, the writer stops and the user gets a card or template in their own language, or "I don't have a source" and a person.</figcaption>
 </figure>
 </div></section>
 
@@ -134,7 +134,7 @@ td:first-child{font-weight:600;white-space:nowrap}
 <tr><td>R0 read-only</td><td>box health, service status, list mesh nodes</td><td>nothing changes</td><td>Runs without asking; visitors see public information only</td></tr>
 <tr><td>R1 reversible on the box</td><td>install the service bundle, remove a service (data kept)</td><td>the box undoes it by itself</td><td>Admin, read-back, one single-use yes</td></tr>
 <tr><td>R2 disruptive</td><td>change a node's name, mesh SSID or key</td><td>auto-revert on the node unless the box confirms</td><td>Admin, read-back, yes plus the box button, node identity checked</td></tr>
-<tr><td>R2-H guided, irreversible</td><td>flash a router</td><td>the proven recovery procedure, over the service cable</td><td>Admin, yes plus the box button, only for a router revision whose recovery was proven; recovery steps shown first</td></tr>
+<tr><td>R2-H guided, irreversible</td><td>flash a router</td><td>the proven recovery procedure, over the service cable</td><td>Admin, read-back, yes plus the box button, only for a router revision whose recovery was proven on the bench and by a representative champion (gate G2); recovery steps shown first</td></tr>
 <tr class="r3"><td>R3 never by agent</td><td>factory reset, deleting community data, opening ports to the internet</td><td>—</td><td>The agent explains and points to a person</td></tr>
 </tbody></table>
 <p style="margin-top:14px;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute)">Pilot playbooks: <code>svc.install</code> · <code>svc.status</code> · <code>svc.remove</code> (the pilot bundle: Kolibri with content) · <code>mesh.plan</code> · <code>mesh.firmware.prepare</code> · <code>mesh.flash.cable</code> · <code>mesh.node.discover</code> · <code>mesh.node.identify</code> · <code>mesh.node.configure</code> · <code>mesh.health</code> · <code>box.health</code> · <code>box.storage</code> · <code>assist.report</code> · <code>assist.open</code> · <code>assist.close</code></p>
@@ -164,7 +164,7 @@ td:first-child{font-weight:600;white-space:nowrap}
 <table class="stack">
 <thead><tr><th>Tier</th><th>Hardware</th><th>Role</th><th>Writer model</th><th>Context</th></tr></thead>
 <tbody>
-<tr><td>T1 field profile</td><td>Pi 5 8GB</td><td>Pilot field box; release gates at p90</td><td>Qwen3.5 2B Q4_K_M, about 1.3 GB (LFM3-1.7B-hermes opt-in)</td><td>8K</td></tr>
+<tr><td>T1 field profile</td><td>Pi 5 8GB</td><td>Pilot field box. All release gates run on T1. Latency is gated at p90.</td><td>Qwen3.5 2B Q4_K_M, about 1.3 GB (LFM3-1.7B-hermes opt-in)</td><td>8K</td></tr>
 <tr><td>T0 lab floor</td><td>Pi 5 4GB</td><td>Nightly lab test, reported, not gated</td><td>Qwen3.5 0.8B Q4_K_M, about 0.5 GB</td><td>4K</td></tr>
 <tr><td>T2</td><td>Intel NUC, GMKtec K11</td><td>After the pilot</td><td>4–9B model, Gemma 4 E4B candidate (licence to check)</td><td>16–32K</td></tr>
 </tbody></table>
@@ -191,7 +191,7 @@ td:first-child{font-weight:600;white-space:nowrap}
 <li>Connect to the internet, optionally</li>
 <li>Start planning the network</li>
 </ol>
-<p style="margin-top:16px">Remote help comes in three separate grants, each with an expiry, a banner and revocation at the box: a redacted report (works offline), read-only diagnostics over an outbound WireGuard tunnel to a Coolab Headscale server for 2 hours, and maintenance access (shell or KVM), which is outside the normal pilot workflow and needs a button press. Helpers propose; an admin on site confirms, with the box button for R2 and R2-H.</p>
+<p style="margin-top:16px">Remote help comes in three separate grants, each with an expiry, a banner and revocation at the box: a redacted report (works offline), read-only diagnostics over an outbound WireGuard tunnel to a Coolab coordination server, e.g. Headscale, for 2 hours by default, and maintenance access (shell or KVM), which is outside the normal pilot workflow and needs a button press. Helpers propose; an admin on site confirms, with the box button for R2 and R2-H.</p>
 </div></section>
 
 <style>
@@ -273,13 +273,13 @@ const mem=[["OS and Docker",0.6,"#5b6472"],["Core and executor",0.2,"#0b4f8a"],[
 const tot=7.6;
 document.getElementById('mem').innerHTML=mem.map(([n,v,c])=>`<div style="width:${v/tot*100}%;background:${c}" title="${n}: ${v} GB">${v>=0.5?v+' GB':''}</div>`).join('');
 document.getElementById('memlegend').innerHTML=mem.map(([n,v,c])=>`<li><s style="background:${c}"></s><b>${v} GB</b><span>${n}</span></li>`).join('');
-const rows=[["M0 Measure and decide","Gate G1 · estimate","2026-12-14","2027-01-08",1,0],["M1 Vertical slice","Power-cut gate · estimate","2027-01-11","2027-02-05",1,0],["M2 Mesh, voice, answers","G2 first run · estimate","2027-02-08","2027-03-05",1,0],["M3 Image and rehearsal","G2 second run, then champion test · estimate","2027-03-08","2027-03-19",1,0],["Field pilot","Starts at the pilot gate","2027-03-22","2027-04-30",0,1],["After the pilot","Cards, packs, relay","2027-05-03","2027-06-25",0,0]];
+const rows=[["M0 Measure and decide","Gate G1 · estimate","2026-12-14","2027-01-08",[["2027-01-08","Gate G1 · est. Jan 8"]],0],["M1 Vertical slice","Power-cut gate · estimate","2027-01-11","2027-02-05",[["2027-02-05","M1 power-cut gate · est. Feb 5"]],0],["M2 Mesh, voice, answers","G2 first run · estimate","2027-02-08","2027-03-05",[["2027-03-05","Gate G2, first run · est. Mar 5"]],0],["M3 Image and rehearsal","G2 second run (Mar 15), then champion test · estimate","2027-03-08","2027-03-19",[["2027-03-15","Gate G2, second run · est. Mar 15"]],0],["Field pilot","Starts est. Mar 22 (gate Mar 19)","2027-03-22","2027-04-30",[["2027-03-19","Pilot gate (champion test) · est. Mar 19"]],1],["After the pilot","Cards, packs, relay","2027-05-03","2027-06-25",[],0]];
 const t=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
 const lo=t("2026-12-01"),hi=t("2027-07-01"),pc=s=>((t(s)-lo)/(hi-lo)*100).toFixed(2);
 const mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const ticks=["2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01"];
 let h=`<div class="ax"><span></span><div class="ticks">${ticks.map(d=>`<span style="left:${pc(d)}%">${mon[+d.slice(5,7)-1]}</span>`).join('')}</div></div>`;
-h+=rows.map(([n,g,a,b,gate,hot])=>`<div class="row"><div class="name"><b>${n}</b><small>${g}</small></div><div class="track"><div class="bar${hot?' hot':''}" style="left:${pc(a)}%;width:${(pc(b)-pc(a)).toFixed(2)}%"></div>${gate?`<div class="gate" style="left:${pc(b)}%" title="${g}"></div>`:''}</div></div>`).join('');
+h+=rows.map(([n,g,a,b,gates,hot])=>`<div class="row"><div class="name"><b>${n}</b><small>${g}</small></div><div class="track"><div class="bar${hot?' hot':''}" style="left:${pc(a)}%;width:${(pc(b)-pc(a)).toFixed(2)}%"></div>${gates.map(([d,t])=>`<div class="gate" style="left:${pc(d)}%" title="${t}"></div>`).join('')}</div></div>`).join('');
 document.getElementById('tl').innerHTML=h;
 }
 </script>

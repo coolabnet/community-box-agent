@@ -8,7 +8,9 @@ Browser microphone, service workers and WebCrypto need HTTPS, and public certifi
 
 ## Decision
 
-M0 tests 2–3 cheap Android phones plus the champion's phone model on the box hotspot with no internet, and fixes one supported client path. The web chat works on plain HTTP and has a complete button-only path. M0 picks exactly one voice transport for the pilot; box-side voice (USB speakerphone plus push-to-talk button) is the lead candidate, ahead of the phone microphone over HTTPS and the phone recorder. Sessions use an HttpOnly cookie. Pairing does not depend on the voice transport: the box shows the code on a screen and speaks it when it can, and with neither the phone shows dots to press on the box button. Names are picked from suggestions. Only cards, templates and checked sentences are spoken.
+M0 tests 2–3 cheap Android phones plus the champion's phone model on the box hotspot with no internet, and fixes one supported client path. The web chat works on plain HTTP and has a complete button-only path. M0 picks exactly one voice transport for the pilot; box-side voice (USB speakerphone plus push-to-talk button) is the lead candidate, ahead of the phone microphone over HTTPS and the phone recorder. Only cards, templates and checked sentences are spoken.
+
+Pairing must work independently of the voice transport. [Open decision 1](../SPEC.md#open-decisions) allows dot-count pairing whenever the code cannot be seen or heard, including buttons-only operation. See [Interfaces, voice and identity](../SPEC.md#interfaces-voice-and-identity) for phone and voice sessions and [Playbooks and the safety model](../SPEC.md#playbooks-and-the-safety-model) for approvals.
 
 ## Consequences
 

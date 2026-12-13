@@ -8,9 +8,9 @@ Messaging needs delivery semantics that a model endpoint lacks: identity, event 
 
 ## Decision
 
-Every channel reaches the core through one versioned, authenticated turn API. Each turn carries the API version, gateway id, platform, chat id, user id, a unique event id, reply-to, and the user's content kept apart from gateway additions. The core dedupes by event id, keeps order per chat and ignores gateway history. A Telegram turn with missing, malformed or unenrolled identity is rejected, never treated as a visitor. Telegram admins are enrolled by user id with a one-time code. Voice notes go to the core's own speech-to-text.
+Every channel reaches the core through one versioned, authenticated turn API. The core, not the gateway, enforces identity and delivery order using a unique event id, a monotonically increasing per-chat order key and its own dialogue state. The [Turn-API contract](../SPEC.md#turn-api-contract) defines the delivery cases, expected outcomes and save points for both adapters.
 
-In M0, Hermes must pass duplicate, replay, out-of-order, cross-chat, malformed-identity, restart, stale-reply, button, proactive-message, voice-note and photo cases on a pinned version, each with the expected outcome and save point the spec defines. If it fails any, Telegram uses a native long-poll adapter inside the core, built before M1, which must pass the identical suite before it is used. WhatsApp stays after the pilot.
+The pinned Hermes version must meet the [Hermes go/no-go (M0)](../SPEC.md#hermes-go-no-go-m0). If any case fails, or the integration costs more than the native adapter, Telegram uses a native long-poll adapter inside the core. Both adapters face the same acceptance suite. WhatsApp stays after the pilot.
 
 ## Consequences
 

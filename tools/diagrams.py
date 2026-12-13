@@ -85,7 +85,7 @@ def system_map():
     d.box(480, 766, 430, "Device adapters", ["compose (service bundles) · box OS and storage", "LibreMesh node: mesh link or service cable"], h=70, cls="b2")
     # state and presence (right)
     d.box(720, 350, 190, "Online-only links", ["Telegram, when online", "signed update sync", "WireGuard for help"], h=86)
-    d.box(720, 446, 190, "Presence button", ["pressed at the box", "pairing, recovery, R2"], h=70, cls="b2")
+    d.box(720, 446, 190, "Presence button", ["pressed at the box", "pairing, recovery, R2, R2-H"], h=70, cls="b2")
     d.box(720, 558, 190, "Durable workflow", ["saved before each change", "PREPARED → CONFIRMED", "→ APPLYING → VERIFYING", "→ COMPLETED",
                                               "power cut: OUTCOME_UNKNOWN", "→ RECOVERING (reads device)", "→ ROLLING_BACK or", "HUMAN_REQUIRED"], h=182, cls="b2")
     # what the executor touches
@@ -94,9 +94,9 @@ def system_map():
     d.box(720, 880, 190, "Firmware and guides", ["pilot router revision", "checksums, photo steps", "recovery procedure"], h=86)
     # outside, right
     d.box(960, 90, 260, "Telegram user", ["enrolled by user id + code"], h=56)
-    d.box(960, 180, 260, "Internet, when online", ["Telegram Bot API", "Coolab: signed updates", "Coolab: Headscale for help"], h=96)
+    d.box(960, 180, 260, "Internet, when online", ["Telegram Bot API", "Coolab: signed updates", "Coolab coordination server,", "e.g. Headscale, for help"], h=100)
     d.box(960, 310, 260, "Remote helper", ["invited, time-limited, revocable", "1 redacted report", "2 read-only diagnostics", "3 maintenance: rare, button"], h=102)
-    d.box(960, 740, 260, "LibreMesh routers", ["mesh link: box Ethernet", "service cable: USB-Ethernet", "identity: MAC + light blink", "node changes auto-revert"], h=102)
+    d.box(960, 740, 260, "LibreMesh routers", ["mesh link: box Ethernet", "service cable: USB-Ethernet", "identity: MAC + board ID + blink", "node changes auto-revert"], h=102)
     # arrows - people and adapters
     d.line("M220 135H270"); d.lbl(245, 128, "Wi-Fi")
     d.line("M220 235H246V165H270"); d.lbl(240, 190, "paired", "end")
@@ -122,7 +122,7 @@ def system_map():
     d.line("M1090 146V180", net=True); d.lbl(1098, 166, "messages", "start")
     d.line("M960 228H938V143H910", net=True); d.vlbl(950, 186, "long poll")
     d.line("M910 393H948V250H960", net=True, start=True)
-    d.line("M1090 310V276", net=True); d.lbl(1098, 296, "joins tunnel", "start")
+    d.line("M1090 310V280", net=True); d.lbl(1098, 296, "joins tunnel", "start")
     return d
 
 # ---------------------------------------------------------------- 2. turn
@@ -135,7 +135,7 @@ def turn():
     L = [20, 252, 484, 716, 948]; W = 210; C = [x + W / 2 for x in L]
     heads = [("Answer card", ["reviewed, word for word", "voice-ready version"]),
              ("Fact tool", ["apps, router table, box state", "J2: deterministic calculator"]),
-             ("Concept question", ["J1 and J6 only", "hybrid search, 3–4 chunks"]),
+             ("Concept question", ["J1 and J6 only", "hybrid search, ≤4 T1 / ≤2 T0"]),
              ("No card or fact", ["step, number, compatibility:", "the writer never answers"]),
              ("Action request", ["becomes a typed proposal", "the model cannot run it"])]
     for i, hd in enumerate(heads):
@@ -175,7 +175,9 @@ def turn():
     d.line(f"M{C[3]} 390V430"); d.line(f"M{C[3]} 500V878")
     d.line(f"M{C[4]} 390V420"); d.line(f"M{C[4]} 490V510"); d.line(f"M{C[4]} 580V600"); d.line(f"M{C[4]} 670V683")
     d.line(f"M{C[4]} 747V776"); d.lbl(C[4] + 8, 765, "yes", "start")
-    d.lbl(C[4] - 116, 748, "no: nothing runs", "end")
+    d.lbl(C[3] + 17, 740, "no before the first yes:", "start")
+    d.lbl(C[3] + 17, 754, "nothing runs. Resumed run:", "start")
+    d.lbl(C[3] + 17, 768, "no undoes, stop pauses", "start")
     d.line(f"M{C[4]} 846V878")
     return d
 
@@ -187,7 +189,7 @@ def knowledge():
     d.grp(670, 10, 520, 640, "On the box")
     steps = [("Sources", ["sources.yaml: URL or repo, licence,", "language, trust tier, refresh"]),
              ("Fetch and convert", ["community-box at a pinned commit,", "LibreMesh, OpenWrt, service docs"]),
-             ("Licence gate", ["no licence: refused; share-alike:", "linked; attribution page added"]),
+             ("Licence gate", ["no licence: refuse; unmet redistribution terms: link", "attribution page added"]),
              ("Chunk and tag", ["split at headings, ~300 tokens; path,", "language, URL, date, applies-to tags"]),
              ("Embed and index", ["multilingual-e5-small, every tier;", "FTS5 + sqlite-vec"]),
              ("Add cards, templates, facts", ["reviewed cards and templates per language;", "apps, capacity table, routers as JSON"]),
@@ -225,7 +227,7 @@ def knowledge():
 
 # ---------------------------------------------------------------- 4. playbook
 def playbook():
-    d = D("pb", 1200, 730, "Every change is a saved workflow: approved once, applied step by step, recovered after a power cut")
+    d = D("pb", 1200, 780, "Every change is a saved workflow: approved once, applied step by step, recovered after a power cut")
     xs = [20, 254, 488, 722, 956]
     row1 = [("Typed proposal", ["from the router or a button", "the model cannot run it"]),
             ("Role check", ["role and risk class", "visitor: explain only"]),
@@ -240,35 +242,38 @@ def playbook():
     d.line("M829 110V150"); d.lbl(837, 134, "fails", "start")
     d.dia(1063, 330, 110, 36, "Yes? R2, R2-H: button")
     d.line("M1063 110V294")
-    d.box(956, 410, 214, "Cancelled", ["nothing runs"], h=56, cls="bw")
+    d.box(956, 410, 214, "Cancelled", ["before the first yes:", "nothing has changed;", "resumed run: no undoes the", "done steps; stop pauses"], h=100, cls="bw")
     d.line("M1063 366V410"); d.lbl(1071, 392, "no", "start")
-    d.box(956, 500, 214, "R2-H: flashing", ["only revisions with a proven", "recovery procedure; steps", "shown first; on failure:", "recover by cable, then a", "new run with a new yes"], h=116)
+    d.box(956, 540, 214, "R2-H: flashing", ["only revisions with a proven", "recovery procedure; steps", "shown first. Failed or", "uncertain flash: no retry,", "guided cable recovery, then", "a new run with a new yes"], h=132)
     d.box(20, 295, 214, "Approval record", ["actor, target, inputs, risk", "class and state version;", "used once; ends on reboot", "or timeout (boot id + counter)"], h=100)
     # durable workflow state machine
-    d.grp(250, 230, 680, 395, "Durable workflow · state saved before every side effect")
+    d.grp(250, 230, 680, 445, "Durable workflow · state saved before every side effect")
     d.box(780, 295, 140, "CONFIRMED", ["approval used once", "change lock taken"], h=70, cls="b2")
     d.box(610, 295, 140, "APPLYING", ["intent saved first", "then one change"], h=70, cls="b2")
     d.box(440, 295, 140, "VERIFYING", ["reads the device,", "not the journal"], h=70, cls="b2")
     d.box(270, 295, 140, "COMPLETED", ["all steps verified", "user told plainly"], h=70, cls="b2")
-    d.box(610, 415, 140, "OUTCOME_UNKNOWN", ["power cut or lost", "link mid-step"], h=70, cls="bw")
-    d.box(440, 415, 140, "RECOVERING", ["on restart, reads", "the real device"], h=70)
-    d.box(270, 415, 140, "ROLLING_BACK", ["R1/R2: undo steps", "or node auto-revert"], h=70)
-    d.box(440, 535, 140, "HUMAN_REQUIRED", ["plain steps and", "photos; a person"], h=70, cls="bw")
-    d.box(270, 535, 140, "ROLLED_BACK", ["nothing half-done", "user told plainly"], h=70)
-    d.box(610, 535, 140, "FAILED", ["closed by an admin", "target needs repair"], h=70, cls="bw")
+    d.box(610, 465, 140, "OUTCOME_UNKNOWN", ["power cut or lost", "link mid-step"], h=70, cls="bw")
+    d.box(440, 465, 140, "RECOVERING", ["reads the real", "device state"], h=70)
+    d.box(270, 465, 140, "ROLLING_BACK", ["R1/R2: undo steps", "or node auto-revert"], h=70)
+    d.box(440, 585, 140, "HUMAN_REQUIRED", ["plain steps and", "photos; a person"], h=70, cls="bw")
+    d.box(270, 585, 140, "ROLLED_BACK", ["nothing half-done", "user told plainly"], h=70)
+    d.box(610, 585, 140, "FAILED", ["closed by an admin", "target needs repair"], h=70, cls="bw")
     d.line("M953 330H920"); d.lbl(936, 322, "yes")
     d.line("M780 330H750"); d.line("M610 330H580"); d.line("M440 330H410")
     d.line("M510 295V278H680V295"); d.lbl(595, 272, "next step; after a reboot, a new yes first")
-    d.line("M680 365V415"); d.lbl(688, 394, "power cut", "start")
-    d.line("M610 450H580")
-    d.line("M510 415V365"); d.lbl(518, 394, "change found", "start")
-    d.line("M440 450H410")
-    d.line("M460 365V385H340V415"); d.lbl(400, 380, "fails")
-    d.line("M490 485V535"); d.lbl(482, 514, "cannot tell", "end")
-    d.line("M550 535V485"); d.lbl(558, 514, "steps done", "start")
-    d.line("M580 570H610")
-    d.line("M340 485V535")
-    d.box(20, 650, 1150, "Journal", ["every state change, who approved, what changed · admins read it · helpers see it only during a help session"], h=60)
+    # VERIFYING reads wrong: three separate branches (SPEC transition table)
+    d.line("M566 365V392H630V365"); d.lbl(598, 406, "R1/R2: retry,"); d.lbl(598, 419, "same boot, ≤2")
+    d.line("M452 365V420H340V465"); d.lbl(444, 412, "R1/R2, retries exhausted", "end")
+    d.line("M490 365V465"); d.lbl(482, 436, "R2-H: guided", "end"); d.lbl(482, 449, "cable recovery", "end")
+    d.line("M530 465V365"); d.lbl(538, 455, "change found", "start")
+    d.line("M690 365V465"); d.lbl(698, 420, "power cut", "start")
+    d.line("M610 500H580")
+    d.line("M440 500H410")
+    d.line("M490 535V585"); d.lbl(482, 564, "cannot tell", "end")
+    d.line("M550 585V535"); d.lbl(558, 564, "steps done", "start")
+    d.line("M580 620H610")
+    d.line("M340 535V585")
+    d.box(20, 700, 1150, "Journal", ["every state change, who approved, what changed · admins read it · helpers see it only during a help session"], h=60)
     return d
 
 # ---------------------------------------------------------------- 5. libremesh
@@ -276,9 +281,9 @@ def mesh():
     d = D("mesh", 1200, 530, "From a plan to a working mesh: the phone stays on the box Wi-Fi, and routers are flashed over a cable from the box")
     cols = ["Plan", "Buy", "Cable up", "Flash", "Place", "Configure", "Check"]
     person = [["Answers: houses,", "distance, power,", "budget"], ["Buys the pinned", "router model and", "revision"], ["Plugs the cable", "from the box into", "the router"],
-              ["Presses the box", "button; follows", "photo steps"], ["Powers the router", "at its spot"], ["Says yes, presses", "the box button"], ["Asks: is the", "school connected?"]]
+              ["Gives yes + button", "at the box; follows", "photo steps"], ["Powers the router", "at its spot"], ["Says yes, presses", "the box button"], ["Asks: is the", "school connected?"]]
     box = [["Calculator: nodes,", "models, list; a", "facilitator reviews"], None, ["Reads model and", "revision over", "the cable"],
-           ["R2-H: uploads the", "image; recovery", "mode if it fails"], ["Finds the node by", "its MAC, blinks", "its light to check"], ["R2: name, SSID,", "key; auto-revert", "unless confirmed"], ["Reads neighbours", "and signal,", "read-only"]]
+           ["R2-H: uploads the", "image; recovery", "mode if it fails"], ["Finds the node;", "identity: MAC +", "board ID + blink"], ["R2: name, SSID,", "key; auto-revert", "unless confirmed"], ["Reads neighbours", "and signal,", "read-only"]]
     x0, w, g = 140, 138, 14
     d.add('<text class="gt" x="20" y="118">Person</text><text class="gt" x="20" y="250">Box</text>')
     for i, c in enumerate(cols):
@@ -296,7 +301,7 @@ def mesh():
     d.box(20, 395, 170, "Phone", ["box Wi-Fi only", "never joins a router"], h=70)
     d.box(280, 380, 220, "Box (Pi 5 8GB)", ["own Wi-Fi: management path", "built-in Ethernet: mesh link", "USB-Ethernet: service cable"], h=100, cls="b2")
     d.box(600, 380, 220, "Router being flashed", ["stock firmware, on the cable", "identity read: MAC, board", "recovery mode if a flash fails"], h=100)
-    d.box(920, 380, 250, "Mesh nodes", ["first node: wired to the box", "changes auto-revert unless", "the box confirms them", "identity: MAC + light blink"], h=100)
+    d.box(920, 380, 250, "Mesh nodes", ["first node: wired to the box", "changes auto-revert unless", "the box confirms them", "identity: MAC + board ID + blink"], h=100)
     d.line("M190 430H280", start=True); d.lbl(235, 423, "box Wi-Fi")
     d.line("M500 415H600"); d.lbl(550, 408, "service cable")
     d.line("M820 430H920"); d.lbl(870, 423, "flashed")

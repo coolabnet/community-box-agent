@@ -8,7 +8,7 @@ The proposed test configuration differed from the pilot hardware.
 
 ## Decision
 
-The pilot field configuration is a Pi 5 8GB with the T1 profile (Qwen3.5 2B, 8K context, speech and writer resident). All release gates and latency targets run on it, at p90. The 4GB T0 profile runs the same suites nightly in the lab; its results are reported, not gated. A fixed memory reserve and admission control protect recovery and control paths. T2, cross-box model serving and the T2 agent loop come after the pilot.
+The pilot field configuration is a Pi 5 8GB with the T1 profile (Qwen3.5 2B, 8K context, speech and writer resident). All release gates run on T1. Latency is gated at p90. The 4GB T0 profile runs the same suites nightly in the lab; its results are reported, not gated. A fixed memory reserve and admission control protect recovery and control paths. T2, cross-box model serving and the T2 agent loop come after the pilot.
 
 ## Consequences
 

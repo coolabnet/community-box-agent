@@ -10,7 +10,9 @@ v0.2 said both that the model only phrases and that it can pick a playbook. A "y
 
 One authority chain: interaction adapter → conversation state machine → typed proposal → policy and approval service → privileged executor → device adapters, with the durable workflow beside the executor. Model output is untrusted. The executor runs as its own user, holds the keys, and checks the approval again before acting.
 
-Each approval is single-use and bound to an immutable operation record (actor, target, inputs, risk class, state version). It expires by boot id and monotonic counter, not wall clock. Only one confirmation challenge is open on the box at a time. It names the operation, the channel and who may answer; a yes counts only as an answer to it, and the approval is consumed in one transaction. R2 and R2-H need a press of the box button; while a challenge is open, every press goes to it. Pairing: a button press makes the box show a one-time code on a screen and speak it when it has a speaker; with neither, the phone shows dots to press on the box button. The phone gets an HttpOnly session cookie. Telegram user ids are enrolled with a one-time code; anyone else is rejected, and a change started on Telegram needs a yes from a paired admin at the box. Admin recovery: three button presses, journaled.
+Approvals expire, are single-use and bind one actor to one immutable operation. R2 and R2-H also require physical presence. Telegram can propose a change, but only a paired admin at the box can approve it. See [Playbooks and the safety model](../SPEC.md#playbooks-and-the-safety-model) for the approval and button rules.
+
+Pairing requires physical access, not audio or a display. [Open decision 1](../SPEC.md#open-decisions) allows dot-count pairing whenever the code cannot be seen or heard, including buttons-only operation. See [Interfaces, voice and identity](../SPEC.md#interfaces-voice-and-identity) for sessions and channel permissions.
 
 ## Consequences
 

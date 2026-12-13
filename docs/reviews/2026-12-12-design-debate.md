@@ -2,6 +2,8 @@
 
 Date: 2026-12-12 · Input: SPEC.md v0.2 + ADRs 0001–0010 · Effort: Codex medium, Opus high · Mode: 2 rounds (independent, then cross-examination) · Orchestrated from the Hermes default profile.
 
+Historical references below refer to the v0.2 tree at commit `04061bc`.
+
 Verdicts: Round 1 Codex 7 BLOCKER / 13 MAJOR / 4 MINOR · Opus 4 BLOCKER / 10 MAJOR / 7 MINOR.
 Round 2 cross-exam: Opus 18 AGREE / 6 PARTLY / 0 DISAGREE; Codex 11 AGREE / 9 PARTLY / 1 DISAGREE (mesh.svg already specifies the box↔router flashing cable — the gap is the model-specific procedure, not hardware). Codex retracted 2 findings and downgraded 2 after checking the diagrams.
 
@@ -49,16 +51,20 @@ Round 2 cross-exam: Opus 18 AGREE / 6 PARTLY / 0 DISAGREE; Codex 11 AGREE / 9 PA
 
 Codex's go/no-go criterion, adopted as the pilot gate: **a representative champion completes the essential journey on the actual field hardware, without internet, including recovery from an unexpected interruption — with no facilitator visit.** Under the champion-solo constraint this gate is the whole pilot thesis.
 
-Full transcripts: `/tmp/cba-r1-codex.out`, `/tmp/cba-r1-claude.out`, `/tmp/cba-r2-codex.out`, `/tmp/cba-r2-claude.out` (session scratch — copy retained in this file's git history summary).
+The full round 1 and 2 transcripts were temporary session artifacts and are not included in this repository. This document preserves the findings, verdicts and owner decisions.
 
 ## v0.3 convergence loop (2026-12-12, after this debate)
 
 Opus 5.5 drafted spec v0.3 (SPEC.md rewrite, ADRs 0001–0010 amended, new ADRs 0011–0018, diagrams.py + template rewritten, page and SVGs regenerated). Codex GPT-6.3-Astra then review-gated it:
 
 - Round 3 (draft review): 11 MUST-FIX / 5 NICE — REJEITA. Render clean (byte-identical re-run).
-- Fix pass 1: 16/16 applied (owner defaults accepted: G2 runs twice — second run on the final image is M3's first task; new `FAILED` end state closed by an admin at the box; fresh yes to resume a paused run; event ids 7 d, opted-in transcripts ≤ 90 d, ≤ 2 retries per step, 3 recovery attempts before asking for a person).
+- Fix pass 1: 16/16 applied (owner defaults accepted: G2 runs twice — second run during M3, immediately after the image and pack are final; new `FAILED` end state closed by an admin at the box; fresh yes to resume a paused run; event ids 7 d, opted-in transcripts ≤ 90 d, ≤ 2 retries per step, 3 recovery attempts before asking for a person).
 - Round 4 (verify): 11 PASS / 5 FAIL — voice-as-authenticator gap, retry-vs-rollback table conflict, outbox exactly-once claim, G2 roadmap placement, feedback-report retention.
 - Fix pass 2: 5/5 applied + R2-H diagram label corrected (cable recovery, then a new run with a new yes).
 - Round 5 (verify): 6 PASS / 0 FAIL — **VERDICT: APROVA**.
 
-Result: spec v0.3 merged. M0 may proceed; M1 acceptance is gated on the champion-solo essential-journey test (offline, including power-cut recovery and failed-flash recovery, no facilitator visit).
+Result: spec v0.3 merged. M0 may proceed. M1 acceptance requires the power-cut-tested vertical slice. Failed-flash recovery is required in M2, and the offline champion journey and buttons-only rehearsal gate the field pilot in M3.
+
+## Consistency audit (2026-12-12, after v0.3)
+
+GPT-6.3-Astra audited all docs for cross-document consistency: 12 MUST-FIX + 7 NICE found (post-review drift between SPEC, ADRs, diagrams and the architecture page; duplicate contract text risking future drift). All 19 applied (Opus drafted most; Astra finished C-18 and the final caption after the Opus weekly limit) and verified by Astra: 19/19 PASS. Canonical-text rule adopted: the SPEC holds the detailed contract; ADRs keep rationale + invariants and point at SPEC sections. Historical references in this record refer to the v0.2 tree at commit `04061bc`.
