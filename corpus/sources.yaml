@@ -1,0 +1,75 @@
+# Knowledge pack sources - starter list (M0, issue #9).
+# Licence gate (ADR 0005; SPEC open decision 6): only Apache-2.0 / MIT / CC-BY
+# may be copied into the public image/pack. Share-alike sources (CC-BY-SA) and
+# any source with redistribute: false are linked, not copied. A source with no
+# licence is refused.
+# Every entry: name, url (or path for a local source), licence (SPDX id),
+# language, trust_tier (official|curated|community),
+# refresh_cadence (daily|weekly|monthly|quarterly|annually|on-change|manual),
+# redistribute (true/false). `description` feeds the M0 placeholder
+# chunk only; real chunking lands in M1 (ADR 0005).
+sources:
+  - name: Community Box docs
+    url: https://github.com/coolabnet/community-box
+    licence: MIT
+    language: en
+    trust_tier: official
+    refresh_cadence: monthly
+    redistribute: true
+    description: Project docs, service bundles and applications catalog; pin a community-box commit per pack.
+  - name: Community Box service bundle docs
+    path: ../community-box/services
+    licence: MIT
+    language: en
+    trust_tier: official
+    refresh_cadence: monthly
+    redistribute: true
+    description: Per-service Compose bundles and setup notes for installable services; pilot bundle first.
+  - name: LibreMesh docs
+    url: https://libremesh.org/getting-started.html
+    licence: CC-BY-SA-3.0
+    language: en
+    trust_tier: official
+    refresh_cadence: quarterly
+    redistribute: false
+    description: LibreMesh guides for planning, firmware and node configuration. Share-alike, so link-only.
+  - name: OpenWrt docs and Table of Hardware
+    url: https://openwrt.org/docs/start
+    licence: CC-BY-SA-4.0
+    language: en
+    trust_tier: official
+    refresh_cadence: monthly
+    redistribute: false
+    description: OpenWrt guides and Table of Hardware router data. Share-alike, so link-only.
+  - name: Kolibri documentation
+    url: https://kolibri.readthedocs.io/
+    licence: CC-BY-4.0
+    language: en
+    trust_tier: official
+    refresh_cadence: monthly
+    redistribute: true
+    description: Per-service docs for the pilot bundle (J5/J6) - install, channels and everyday use.
+  - name: Nextcloud documentation
+    url: https://docs.nextcloud.com/
+    licence: CC-BY-SA-4.0
+    language: en
+    trust_tier: official
+    refresh_cadence: quarterly
+    redistribute: false
+    description: Per-service docs example for a later bundle. Share-alike, so link-only.
+  - name: APC community networks (curated)
+    url: https://www.apc.org/
+    licence: CC-BY-SA-4.0
+    language: en
+    trust_tier: curated
+    refresh_cadence: quarterly
+    redistribute: false
+    description: Curated community-network resources from the Association for Progressive Communications.
+  - name: Internet Society community networks (curated)
+    url: https://www.internetsociety.org/community-networks/
+    licence: CC-BY-4.0
+    language: en
+    trust_tier: curated
+    refresh_cadence: quarterly
+    redistribute: false
+    description: Curated community-network guidance. redistribute is false, so link-only in M0.
