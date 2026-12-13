@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  reference-conformance:
+    runs-on: ubuntu-latest
+    env:
+      # Reference job: the suite runs against core.turn_intake. An adapter
+      # certifies itself by running the same suite with its own subject.
+      TURN_API_SUBJECT: core.turn_intake:TurnIntake
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Turn-API conformance suite (reference intake)
+        run: python3 -m unittest discover -s contract -v
