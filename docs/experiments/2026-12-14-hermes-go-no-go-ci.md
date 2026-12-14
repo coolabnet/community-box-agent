@@ -13,7 +13,7 @@ decision itself.
   through `getUpdates`, replies out through `sendMessage` / `sendPhoto`) against
   `adapters/telegram/fake_bot_api.py`, with the reference core
   (`core/turn_intake.py`) behind the gateway.
-- Native adapter: `adapters/telegram/native_adapter.py` (about 380 lines, stdlib).
+- Native adapter: `adapters/telegram/native_adapter.py` (about 410 lines, stdlib).
 - Hermes: the real Telegram adapter from `NousResearch/hermes-agent` at
   `02f83f432d6f473202b2d3d2db0368d3cee2b46c` (the commit local-hermes' VM test
   pins), Python 3.14, python-telegram-bot 22.8, pointed at the fake server
@@ -48,6 +48,6 @@ a way to turn batching off (its delay has a floor of 0.08 s), confirming
 updates only after the handler returns, a generic callback route and inline
 keyboard in `send()`, and an option not to fetch photos. SPEC.md:412 also
 fails Hermes when "the work costs more than the native adapter", and the
-native adapter here is about 380 lines with no dependencies, including its failure handling.
+native adapter here is about 410 lines with no dependencies, including its failure handling.
 
 The G1 call is the owner's. This file records the CI evidence only.
