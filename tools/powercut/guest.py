@@ -83,12 +83,22 @@ def bump_boot_generation():
     return gen
 
 
-def read_pointer():
+def read_pointer(strict=False):
+    """(generation, slot, sha). No pointer yet is (0, "a", None). With
+    ``strict``, a pointer file that exists but can't be parsed raises."""
     try:
         with open(MNT + "/ab.pointer") as fh:
-            gen, slot, sha = fh.read().split()
+            text = fh.read()
+    except FileNotFoundError:
+        return 0, "a", None
+    try:
+        gen, slot, sha = text.split()
+        if slot not in ("a", "b"):
+            raise ValueError(slot)
         return int(gen), slot, sha
-    except (OSError, ValueError):
+    except ValueError:
+        if strict:
+            raise ValueError(f"unparseable A/B pointer: {text[:80]!r}")
         return 0, "a", None
 
 
@@ -141,7 +151,7 @@ def write_mode(cfg):
 def check_mode(cfg):
     result = {"mode": "check"}
     with open("/dev/vdb", "rb") as fh:
-        raw = fh.read(4 * 1024 * 1024).split(b"\0", 1)[0]
+        raw = fh.read(16 * 1024 * 1024).split(b"\0", 1)[0]
     acked = json.loads(raw.decode() or "{}")
     rc, err = mount(cfg)
     if rc:
@@ -164,6 +174,8 @@ def check_mode(cfg):
             conn.close()
         lost = []
         for run_id, state in acked.get("runs", {}).items():
+            if state not in ORDER:
+                continue  # not a whole state word: never acknowledged
             have = states.get(run_id)
             if have is None or ORDER.get(have, -1) < ORDER[state]:
                 lost.append(f"{run_id}: acked {state}, found {have}")
@@ -176,12 +188,19 @@ def check_mode(cfg):
     elif acked.get("runs"):
         problems.append("database file missing")
     # A/B: the pointer must name a complete slot, never older than the last ack.
-    gen, slot, sha = read_pointer()
+    try:
+        gen, slot, sha = read_pointer(strict=True)
+    except ValueError as exc:
+        gen, slot, sha = 0, "a", None
+        problems.append(str(exc))
     last = acked.get("ab")
     if sha is not None:
-        with open(f"{MNT}/slot_{slot}.img", "rb") as fh:
-            if hashlib.sha256(fh.read()).hexdigest() != sha:
-                problems.append(f"A/B pointer gen {gen} names an incomplete slot {slot}")
+        try:
+            with open(f"{MNT}/slot_{slot}.img", "rb") as fh:
+                if hashlib.sha256(fh.read()).hexdigest() != sha:
+                    problems.append(f"A/B pointer gen {gen} names an incomplete slot {slot}")
+        except OSError as exc:
+            problems.append(f"A/B pointer gen {gen} names a missing slot {slot}: {exc}")
     if last and gen < last[0]:
         problems.append(f"A/B pointer went back: acked gen {last[0]}, found {gen}")
     result["ab_generation"] = gen

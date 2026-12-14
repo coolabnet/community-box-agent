@@ -95,8 +95,17 @@ def add_modules(root, kver, names):
             shutil.copy2(path, dest)
         order.append(name + ".ko")
 
+    builtin = set()
+    try:
+        with open(os.path.join(moddir, "modules.builtin")) as fh:
+            builtin = {os.path.basename(l.strip()).split(".ko")[0].replace("-", "_")
+                       for l in fh if l.strip()}
+    except OSError:
+        pass
     for name in names:
         if name not in index:
+            if name in builtin:
+                continue
             sys.exit(f"module {name} not found for {kver}: install linux-modules-extra-{kver}")
         visit(name)
     with open(os.path.join(root, "modules.order"), "w") as fh:

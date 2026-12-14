@@ -32,6 +32,8 @@ import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+STATES = {"PREPARED", "CONFIRMED", "APPLYING", "VERIFYING", "COMPLETED"}
+ACK_DISK_BYTES = 16 * 1024 * 1024
 
 # name -> (fs, mount options, SQLite synchronous, expected to hold)
 CONFIGS = {
@@ -100,17 +102,26 @@ class Guest:
     def result(self):
         for line in reversed(self.lines):
             if line.startswith("RESULT "):
-                return json.loads(line[len("RESULT "):])
+                try:
+                    return json.loads(line[len("RESULT "):])
+                except ValueError:
+                    return {"crash": "unparseable RESULT line: " + line[:120]}
         return None
+
+    def saw_ready(self):
+        return any(line.startswith("READY") for line in self.lines)
 
 
 def acked_state(lines):
     runs, ab = {}, None
     for line in lines:
         parts = line.split()
-        if parts[0] == "ACK" and len(parts) == 3:
+        # A line the cut sliced through is ignored: only whole state words
+        # and full-length hashes count as acknowledged.
+        if parts[0] == "ACK" and len(parts) == 3 and parts[2] in STATES:
             runs[parts[1]] = parts[2]
-        elif parts[0] == "ABACK" and len(parts) == 4:
+        elif (parts[0] == "ABACK" and len(parts) == 4 and parts[1].isdigit()
+              and parts[2] in ("a", "b") and re.fullmatch(r"[0-9a-f]{64}", parts[3])):
             ab = [int(parts[1]), parts[2], parts[3]]
     return {"runs": runs, "ab": ab}
 
@@ -144,24 +155,36 @@ def run_config(name, cfg, args, kernel, initrd, work, rng):
     cuts = []
     for i in range(args.cuts):
         guest = Guest(kernel, initrd, "write", cfg, image, seed=args.seed + i)
-        if not guest.ready.wait(args.boot_timeout):
+        guest.ready.wait(args.boot_timeout)
+        writer_result = guest.result()
+        if not guest.saw_ready() or writer_result is not None:
+            # A writer that never started, or stopped on its own (mount
+            # error, crash, full disk), tested nothing: that is a failure.
             guest.cut()
-            cuts.append({"cut": i, "ok": False, "problems": ["writer never became ready"],
+            cuts.append({"cut": i, "ok": False,
+                         "problems": [f"writer did not run: {writer_result or 'no READY'}"],
                          "tail": guest.lines[-3:]})
+            print(f"[{name}] cut {i + 1}/{args.cuts}: FAIL writer did not run", flush=True)
             continue
         delay = rng.uniform(args.min_run, args.max_run)
         time.sleep(delay)
+        writer_result = guest.result()
         guest.cut()  # the power cut
         acked = acked_state(guest.lines)
         payload = json.dumps(acked).encode()
-        if len(payload) >= 4 * 1024 * 1024:
-            sys.exit("ack list too large for the 4 MiB ack disk: lower --max-run")
+        problems = []
+        if writer_result is not None:
+            problems.append(f"writer stopped before the cut: {writer_result}")
+        if len(payload) >= ACK_DISK_BYTES:
+            cuts.append({"cut": i, "ok": False, "problems": [
+                f"ack list of {len(payload)} bytes doesn't fit the ack disk: lower --max-run"]})
+            continue
         with open(ack_image, "wb") as fh:
-            fh.write(payload + b"\0" * (4 * 1024 * 1024 - len(payload)))
+            fh.write(payload + b"\0" * (ACK_DISK_BYTES - len(payload)))
         checker = Guest(kernel, initrd, "check", cfg, image, ack_image=ack_image)
         finished = checker.wait(args.boot_timeout + 120)
         result = checker.result() or {}
-        problems = list(result.get("problems", []))
+        problems += list(result.get("problems", []))
         if not finished:
             problems.append("checker timed out")
         for key in ("mount_error", "crash"):

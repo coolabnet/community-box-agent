@@ -9,7 +9,7 @@ name: Power-cut pre-screen
 on:
   pull_request:
     paths:
-      - "core/workflow.py"
+      - "core/**"
       - "tools/powercut/**"
       - ".github/workflows/powercut-prescreen.yml"
   schedule:
