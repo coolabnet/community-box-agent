@@ -461,6 +461,7 @@ community-box stays the source of docs, `services/`, `applications.json` and the
 - [coolabnet/community-box](https://github.com/coolabnet/community-box): docs, `services/`, `applications.json`, the M4 applications plan, the LibreMesh guides
 - [luandro/local-hermes](https://github.com/luandro/local-hermes): LEARNINGS.md (merged LoRA, native build, prompt size), research on deterministic shortcuts and small-model routing, the eval harness
 - [luandro/edge-llm-autoinstall](https://github.com/luandro/edge-llm-autoinstall): hardware detection, Pi 5 profiles, agent model evidence, USB v2 kit
+- [coolabnet/mesha](https://github.com/coolabnet/mesha): the earlier agent prototype this repo supersedes; LibreMesh collectors and normalizer, ring rollout with drift check and rollback, playbook drafts, known issues
 - [Hermes Agent hooks](https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks) and [messaging gateway](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/)
 - [LibreMesh getting started and firmware selector](https://a-gave.github.io/libremesh.github.io/getting-started.html)
 - [Telegram Bot API](https://core.telegram.org/bots/api) (bots receive a user id, not a phone number)
