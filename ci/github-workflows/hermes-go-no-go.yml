@@ -1,0 +1,89 @@
+# Hermes go/no-go (plan item C1, issue #3, SPEC.md:412).
+# Replays every Turn-API delivery case as Bot API traffic against a fake
+# Telegram server, first through the native adapter (must pass), then
+# through the pinned Hermes Telegram adapter (result recorded, go or no-go).
+# Results are labelled ci-runner; they are not device measurements.
+name: Hermes go/no-go
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "adapters/telegram/**"
+      - "contract/**"
+      - "core/turn_intake.py"
+      - "ci/hermes-pin.env"
+      - ".github/workflows/hermes-go-no-go.yml"
+  schedule:
+    - cron: "17 5 * * 1" # weekly, Monday 05:17 UTC
+  workflow_dispatch:
+    inputs:
+      hermes_ref:
+        description: "hermes-agent commit to test (default: the pin in ci/hermes-pin.env)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hermes-go-no-go-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: Native adapter (must pass)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Gateway suite, native long-poll adapter
+        run: python3 contract/telegram_go_no_go.py --gateway native --strict --out native-go-no-go.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: go-no-go-native
+          path: native-go-no-go.json
+
+  hermes:
+    name: Pinned Hermes (recorded result)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the Hermes pin
+        id: pin
+        run: |
+          set -a; . ci/hermes-pin.env; set +a
+          ref="${{ inputs.hermes_ref }}"
+          echo "repo=$HERMES_AGENT_REPO" >> "$GITHUB_OUTPUT"
+          echo "sha=${ref:-$HERMES_AGENT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "python=$HERMES_PYTHON" >> "$GITHUB_OUTPUT"
+          echo "ptb=$PTB_VERSION" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.pin.outputs.repo }}
+          ref: ${{ steps.pin.outputs.sha }}
+          path: hermes-agent
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.pin.outputs.python }}
+      - name: Install hermes-agent and its Telegram extra
+        run: |
+          python -m pip install --upgrade pip uv
+          uv pip install --system -e ./hermes-agent "python-telegram-bot[webhooks]==${{ steps.pin.outputs.ptb }}"
+      - name: Gateway suite, pinned Hermes Telegram adapter
+        env:
+          HERMES_AGENT_SRC: ${{ github.workspace }}/hermes-agent
+        # Exit code 0 either way: "no-go" is a recorded G1 result, not a broken build.
+        run: python3 contract/telegram_go_no_go.py --gateway hermes --out hermes-go-no-go.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: go-no-go-hermes
+          path: hermes-go-no-go.json

@@ -15,4 +15,4 @@ dependencies = []
 dev = []
 
 [tool.setuptools]
-packages = ["core"]
+packages = ["core", "adapters", "adapters.telegram"]
