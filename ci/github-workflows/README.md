@@ -13,3 +13,4 @@ git push
 | File | Plan item | Runner | Trigger |
 | --- | --- | --- | --- |
 | `hermes-go-no-go.yml` | C1 Hermes go/no-go | ubuntu-latest | push to main, PRs touching the gateway, weekly, manual |
+| `powercut-prescreen.yml` | C2 power-cut pre-screen | ubuntu-24.04 + KVM | PRs touching the workflow engine, weekly, manual |
