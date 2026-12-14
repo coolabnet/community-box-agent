@@ -1,0 +1,68 @@
+# UNREVIEWED EXAMPLE — NOT FOR USE ON A REAL BOX.
+# This file only shows the playbook shape SPEC requires (id/version, titles,
+# typed inputs, preconditions, check/apply/verify/rollback steps, a risk
+# class, and a declared rollback capability). It has not been reviewed,
+# tested, signed, or approved for any router/box. Do not run it.
+id: install_kiwix.example
+version: 0.0.0-example
+status: unreviewed-example
+risk_class: R1            # reversible on the box: admin + one single-use yes (ADR 0013)
+role_required: admin
+title:
+  en: "Install Kiwix (example only)"
+  # pt-BR / es titles are required by a real playbook (SPEC:159); omitted here
+  # precisely because this example is unreviewed.
+
+# Declared rollback capability (SPEC:159; R1 must be undoable by the box).
+rollback_capability:
+  capable: true
+  method: "Stop and remove the Kiwix containers and network; keep the data volume."
+  keeps_data: true        # removing a service keeps its data unless an R3 human step deletes it
+
+inputs:
+  bundle_version:
+    type: enum
+    required: true
+    allowed_values: ["example-1.0"]
+  content_pack:
+    type: enum
+    required: true
+    allowed_values: ["example-small"]
+  # Typed slots are asked one at a time, each with allowed values (SPEC:159).
+
+preconditions:
+  - "admin session paired at the box"
+  - "free_ram_mb >= 700"        # example figures only, not measured
+  - "free_disk_mb >= 6000"      # minimum + install peak + rollback room (SPEC:234)
+  - "power: mains connected (no battery-only install)"
+
+physical_steps_before_start: []  # R1 example: no person-in-the-loop step
+
+steps:
+  - name: verify_capacity
+    check: "capacity decision says the bundle fits (free RAM/disk, admission control)"
+    apply: "record capacity decision in the workflow journal"
+    verify: "decision recorded and still valid against current state"
+    rollback: "clear the recorded decision; nothing was changed"
+    recover: "re-run check; if it now fails, roll back (no retry in recovery)"
+
+  - name: load_images_offline
+    check: "pinned arm64 images present in the local registry (from the USB kit)"
+    apply: "load pinned images into the local registry"
+    verify: "each image digest matches the bundle manifest"
+    rollback: "remove the loaded images from the local registry"
+    recover: "read registry state; remove partial loads, never re-apply blindly"
+
+  - name: start_service
+    check: "no other change is running (one lock for the box and its routers)"
+    apply: "compose up the Kiwix bundle (pinned images, offline data)"
+    verify: "containers healthy and the service answers on the box Wi-Fi"
+    rollback: "compose down the bundle; keep its data volume"
+    recover: "read real container state and reconcile; a half-start rolls back"
+
+  - name: acceptance_test
+    check: "a phone on the box Wi-Fi can reach the service"
+    apply: "ask a community member to open real content (shown before starting, SPEC:231)"
+    verify: "the member opened real content -- not merely 'container healthy' (SPEC:234)"
+    rollback: "stop the service and remove its containers/network; keep data"
+    recover: "if nobody can test it, roll back and say so in plain words"

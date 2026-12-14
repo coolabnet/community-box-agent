@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "community-box-agent"
+version = "0.1.0"
+description = "Local-first assistant for community networks (M1 skeleton; stdlib only so far)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+# Dev needs nothing beyond the stdlib: tests run with `python3 -m unittest`.
+[project.optional-dependencies]
+dev = []
+
+[tool.setuptools]
+packages = ["core"]
