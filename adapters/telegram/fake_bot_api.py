@@ -367,6 +367,22 @@ class FakeBotAPI:
             return (400, {"ok": False, "error_code": 400,
                           "description": "Bad Request: chat_id is empty"})
         key = int(chat_id)
+        # The real Bot API's limits, so a gateway can't pass here and fail live.
+        text, caption = params.get("text"), params.get("caption")
+        if method == "sendMessage" and not str(text or "").strip():
+            return (400, {"ok": False, "error_code": 400,
+                          "description": "Bad Request: message text is empty"})
+        if method == "sendMessage" and len(str(text)) > 4096:
+            return (400, {"ok": False, "error_code": 400,
+                          "description": "Bad Request: message is too long"})
+        if caption is not None and len(str(caption)) > 1024:
+            return (400, {"ok": False, "error_code": 400,
+                          "description": "Bad Request: message caption is too long"})
+        photo = params.get("photo")
+        if method == "sendPhoto" and isinstance(photo, str) and not photo.startswith(
+                ("<upload", "http://", "https://", "AgAC", "file-")):
+            return (400, {"ok": False, "error_code": 400,
+                          "description": "Bad Request: wrong remote file identifier specified"})
         with self._lock:
             mid = max(self._bot_message_ids.get(key, 0),
                       self._user_message_ids.get(key, 0)) + 1

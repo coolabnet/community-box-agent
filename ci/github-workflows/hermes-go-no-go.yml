@@ -57,9 +57,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Read the Hermes pin
         id: pin
+        env:
+          HERMES_REF: ${{ inputs.hermes_ref }}
         run: |
           set -a; . ci/hermes-pin.env; set +a
-          ref="${{ inputs.hermes_ref }}"
+          ref="$HERMES_REF"
           echo "repo=$HERMES_AGENT_REPO" >> "$GITHUB_OUTPUT"
           echo "sha=${ref:-$HERMES_AGENT_SHA}" >> "$GITHUB_OUTPUT"
           echo "python=$HERMES_PYTHON" >> "$GITHUB_OUTPUT"
@@ -80,7 +82,7 @@ jobs:
       - name: Gateway suite, pinned Hermes Telegram adapter
         env:
           HERMES_AGENT_SRC: ${{ github.workspace }}/hermes-agent
-        # Exit code 0 either way: "no-go" is a recorded G1 result, not a broken build.
+        # Exit 0 for go or no-go (a recorded G1 result); exit 2 if the setup is broken.
         run: python3 contract/telegram_go_no_go.py --gateway hermes --out hermes-go-no-go.json
       - uses: actions/upload-artifact@v4
         if: always()
