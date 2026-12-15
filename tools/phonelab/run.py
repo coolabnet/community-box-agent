@@ -251,7 +251,7 @@ def main():
         phone_ping = adb.shell("ping -c 1 -W 3 1.1.1.1 >/dev/null 2>&1 && echo up || echo down")
         checks["phone_offline"] = phone_ping == "down" or args.allow_online
         checks["phone_reaches_box"] = adb.shell(
-            f"ping -c 1 -W 3 10.0.2.2 >/dev/null 2>&1 && echo up || echo down") == "up"
+            "ping -c 1 -W 3 10.0.2.2 >/dev/null 2>&1 && echo up || echo down") == "up"
 
         browser = browser_probe(adb, state, args.out_dir, api, args.page_timeout)
         probes["browser"] = browser
