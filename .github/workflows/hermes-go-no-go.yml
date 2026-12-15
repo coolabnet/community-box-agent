@@ -78,7 +78,10 @@ jobs:
       - name: Install hermes-agent and its Telegram extra
         run: |
           python -m pip install --upgrade pip uv
-          uv pip install --system -e ./hermes-agent "python-telegram-bot[webhooks]==${{ steps.pin.outputs.ptb }}"
+          # Run uv from the checkout so hermes-agent's [tool.uv] overrides
+          # apply (it pins Pillow 13 over browser-harness' pillow==12.3.0).
+          cd hermes-agent
+          uv pip install --system -e . "python-telegram-bot[webhooks]==${{ steps.pin.outputs.ptb }}"
       - name: Gateway suite, pinned Hermes Telegram adapter
         env:
           HERMES_AGENT_SRC: ${{ github.workspace }}/hermes-agent
