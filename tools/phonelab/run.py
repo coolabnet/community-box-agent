@@ -253,10 +253,13 @@ def main():
         api = adb.shell("getprop ro.build.version.sdk")
         probes["api_level"] = api
         probes["build"] = adb.shell("getprop ro.build.fingerprint")
-        phone_ping = adb.shell("ping -c 1 -W 3 1.1.1.1 >/dev/null 2>&1 && echo up || echo down")
-        checks["phone_offline"] = phone_ping == "down" or args.allow_online
-        checks["phone_reaches_box"] = adb.shell(
-            "ping -c 1 -W 3 10.0.2.2 >/dev/null 2>&1 && echo up || echo down") == "up"
+        # ICMP through the emulator's user-mode network is unreliable (one
+        # API 30 run lost a ping to the box whose page then loaded fine), so
+        # pings are only recorded. Offline is guaranteed by host_offline:
+        # the namespace has no route out. Reaching the box is the page check.
+        ping = "ping -c 1 -W 3 {} >/dev/null 2>&1 && echo up || echo down"
+        probes["ping_public_ip"] = adb.shell(ping.format("1.1.1.1"))
+        probes["ping_box"] = adb.shell(ping.format("10.0.2.2"))
 
         browser = browser_probe(adb, state, args.out_dir, api, args.page_timeout)
         probes["browser"] = browser
@@ -298,7 +301,8 @@ def main():
     lines += [f"| {k} | {'✅' if v is True else '❌'} |" for k, v in checks.items()]
     lines += ["", "| Probe | Value |", "| --- | --- |"]
     for k, v in probes.items():
-        if k.startswith("page_") or k in ("api_level", "session_survives_kill_2s_after_pairing"):
+        if k.startswith(("page_", "ping_")) or k in ("api_level",
+                                                    "session_survives_kill_2s_after_pairing"):
             lines.append(f"| {k} | {v} |")
         elif k.startswith("connectivity_"):
             nets = ", ".join(f"{n['transports']}{' (default)' if n['default'] else ''}"

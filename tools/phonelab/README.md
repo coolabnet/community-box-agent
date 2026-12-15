@@ -7,6 +7,7 @@ namespace with only loopback (`offline.sh`), so the phone has no internet.
 
 | Result | Kind | Question it answers |
 | --- | --- | --- |
+| `host_offline` | check | the namespace really has no route out, so the phone has no internet |
 | `page_loads_on_plain_http` | check | the stock browser opens the page with no internet |
 | `pairing_cookie_round_trip` | check | a session cookie set by `/pair` comes back on the next request |
 | `session_cookie_is_httponly` | check | page scripts can't read it (SPEC: Sessions) |
