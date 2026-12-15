@@ -38,7 +38,7 @@ def markdown(report):
              "for the mesh key.", "",
              "| Scenario | Kind | Result | Notes |", "| --- | --- | --- | --- |"]
     for r in report["results"]:
-        if r["kind"] == "probe":
+        if r["kind"] == "probe" and r["ok"]:
             verdict = "📝 recorded"
         else:
             verdict = "✅ pass" if r["ok"] else "❌ fail"
@@ -87,7 +87,9 @@ def main():
         else:
             shutil.rmtree(work, ignore_errors=True)
 
-    failed = [r["name"] for r in results if r["kind"] == "check" and not r["ok"]]
+    # A probe's outcome isn't judged, but a probe that couldn't run (or whose
+    # recovery step failed) is a failure like any check.
+    failed = [r["name"] for r in results if not r["ok"]]
     report = {"label": "ci-runner", "accel": accel(), "openwrt": image.VERSION,
               "image": image.FILE, "image_sha256": image.SHA256,
               "rollback_s": rollback, "migration_s": migration,

@@ -115,6 +115,27 @@ def boot(avd, port, accel, log_path, timeout):
     raise RuntimeError(f"no boot after {timeout}s; see {log_path}")
 
 
+def wait_settled(adb, url, timeout):
+    """sys.boot_completed comes before the package and network services are
+    usable (minutes before, under TCG). Wait until a browser resolves an
+    http URL and the phone has a non-loopback IPv4 address."""
+    start = time.time()
+    while time.time() - start < timeout:
+        try:
+            resolved = adb.shell("cmd package resolve-activity --brief "
+                                 f"-a android.intent.action.VIEW -d {url}", timeout=30)
+            addrs = adb.shell("ip -4 -o addr show", timeout=30)
+        except subprocess.TimeoutExpired:
+            resolved, addrs = "", ""
+        lines = resolved.splitlines()
+        has_browser = bool(lines) and "/" in lines[-1] and not lines[-1].startswith("android/")
+        has_ip = any("inet " in l and " lo " not in l for l in addrs.splitlines())
+        if has_browser and has_ip:
+            return round(time.time() - start, 1)
+        time.sleep(5)
+    return None
+
+
 def wait_report(state, phase, timeout):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -131,6 +152,8 @@ def browser_probe(adb, state, out_dir, api, timeout):
     resolved = adb.shell(f"cmd package resolve-activity --brief -a android.intent.action.VIEW "
                          f"-c android.intent.category.BROWSABLE -d {url}").splitlines()
     component = resolved[-1].strip() if resolved and "/" in resolved[-1] else None
+    if component and component.startswith("android/"):
+        component = None  # the chooser: no default browser to test
     result = {"browser_component": component}
     if not component:
         result["error"] = "no browser resolves an http URL on this image"
@@ -192,6 +215,9 @@ def main():
     parser.add_argument("--accel", default="auto")
     parser.add_argument("--boot-timeout", type=int, default=900)
     parser.add_argument("--page-timeout", type=int, default=120)
+    parser.add_argument("--settle-timeout", type=int, default=600)
+    parser.add_argument("--attach", default=None,
+                        help="use this running device (adb serial) instead of booting --avd")
     parser.add_argument("--allow-online", action="store_true",
                         help="don't require the offline namespace (local debugging)")
     parser.add_argument("--out-dir", default="phonelab-out")
@@ -209,11 +235,17 @@ def main():
     subprocess.run(["adb", "start-server"], capture_output=True, timeout=60)
     emu, report = None, {}
     try:
-        emu, adb = boot(args.avd, args.port, args.accel,
-                        os.path.join(args.out_dir, "emulator.log"), args.boot_timeout)
+        if args.attach:
+            adb = Adb(args.attach)
+        else:
+            emu, adb = boot(args.avd, args.port, args.accel,
+                            os.path.join(args.out_dir, "emulator.log"), args.boot_timeout)
         adb("root", timeout=30)
         time.sleep(3)
         adb("wait-for-device", timeout=60)
+        settled = wait_settled(adb, f"{BOX}/probe", args.settle_timeout)
+        probes["settle_after_boot_s"] = settled
+        checks["phone_settled"] = settled is not None
         api = adb.shell("getprop ro.build.version.sdk")
         probes["api_level"] = api
         probes["build"] = adb.shell("getprop ro.build.fingerprint")

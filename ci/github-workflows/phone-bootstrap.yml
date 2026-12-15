@@ -28,6 +28,8 @@ jobs:
         # Android 11 and 14: the range of cheap phones partners buy.
         api: [30, 34]
     env:
+      # The runner image's SDK; set here so ${{ env.ANDROID_HOME }} resolves.
+      ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_AVD_HOME: ${{ github.workspace }}/.avd
     steps:
       - uses: actions/checkout@v4

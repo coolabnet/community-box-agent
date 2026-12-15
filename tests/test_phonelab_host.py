@@ -1,6 +1,7 @@
 """Host-side logic of the phone probes: the box stub and dumpsys parsing."""
 
 import http.client
+import importlib.util
 import json
 import os
 import sys
@@ -10,7 +11,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools", "phonelab"))
 
 import box_stub  # noqa: E402
-import run  # noqa: E402
+
+# Loaded under its own name: tools/powercut also has a run.py, and unittest
+# discovery imports both test modules into one process.
+_spec = importlib.util.spec_from_file_location(
+    "phonelab_run", os.path.join(ROOT, "tools", "phonelab", "run.py"))
+run = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(run)
 
 
 class Stub(unittest.TestCase):
