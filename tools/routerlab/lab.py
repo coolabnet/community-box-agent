@@ -177,14 +177,17 @@ class Router:
         sock.settimeout(10)
         sock.connect(self.monitor_path)
         try:
-            out = b""
-            while b"(qemu)" not in out:
-                out += sock.recv(4096)
+            def until_prompt():
+                out = b""
+                while b"(qemu)" not in out:
+                    data = sock.recv(4096)
+                    if not data:
+                        raise RuntimeError(f"node {self.name}: QEMU monitor closed")
+                    out += data
+                return out
+            until_prompt()
             sock.sendall(command.encode() + b"\n")
-            out = b""
-            while out.count(b"(qemu)") < 1:
-                out += sock.recv(4096)
-            return out.decode(errors="replace")
+            return until_prompt().decode(errors="replace")
         finally:
             sock.close()
 
