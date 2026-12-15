@@ -10,9 +10,15 @@ namespace with only loopback (`offline.sh`), so the phone has no internet.
 | `page_loads_on_plain_http` | check | the stock browser opens the page with no internet |
 | `pairing_cookie_round_trip` | check | a session cookie set by `/pair` comes back on the next request |
 | `session_cookie_is_httponly` | check | page scripts can't read it (SPEC: Sessions) |
-| `session_survives_browser_restart` | check | the session holds after the browser is force-stopped |
+| `session_survives_browser_restart` | check | the session holds when the browser is force-stopped 45 s after pairing |
+| `session_survives_kill_2s_after_pairing` | probe | the same, killed 2 s after pairing (cheap phones kill browsers often) |
 | `page_secure_context`, `page_service_worker`, `page_webcrypto_subtle`, `page_get_user_media` | probe | what a plain-HTTP origin gets (ADR 0015 expects none of them) |
 | `connectivity_stock`, `connectivity_204`, `connectivity_portal` | probe | how Android rates a Wi-Fi with no internet, and when the box answers its check with 204 or a portal page: validated, captive portal, default network |
+
+The `204` and `portal` probes point both of Android's check URLs at the box
+over plain HTTP. A real box can answer Android's HTTP check through its DNS,
+but not the HTTPS one (`https://www.google.com/generate_204`) without a valid
+certificate, so `connectivity_stock` is the realistic case.
 
 ## Run locally
 

@@ -165,8 +165,13 @@ def browser_probe(adb, state, out_dir, api, timeout):
         adb.shell("echo '_ --disable-fre --no-default-browser-check --no-first-run' "
                   "> /data/local/tmp/chrome-command-line")
         adb.shell("am set-debug-app --persistent com.android.chrome")
-    for phase in ("1", "2"):
-        if phase == "2":  # a browser restart between pairing and the next visit
+    # 1 pairs, the browser is killed 2 s later, 2 looks for the session.
+    # 3 pairs again, the browser gets 45 s (Chrome writes its cookie store
+    # to disk about every 30 s), is killed, and 4 looks again.
+    for phase in ("1", "2", "3", "4"):
+        if phase in ("2", "4"):
+            if phase == "4":
+                time.sleep(45)
             adb.shell(f"am force-stop {pkg}")
             time.sleep(2)
         adb.shell(f"am start -W -n {component} -a android.intent.action.VIEW "
@@ -256,10 +261,14 @@ def main():
         browser = browser_probe(adb, state, args.out_dir, api, args.page_timeout)
         probes["browser"] = browser
         p1, p2 = browser.get("phase1") or {}, browser.get("phase2") or {}
+        p4 = browser.get("phase4") or {}
         checks["page_loads_on_plain_http"] = bool(p1)
         checks["pairing_cookie_round_trip"] = p1.get("session_seen_by_box") is True
         checks["session_cookie_is_httponly"] = bool(p1) and p1.get("cookie_visible_to_js") is False
-        checks["session_survives_browser_restart"] = p2.get("session_seen_by_box") is True
+        checks["session_survives_browser_restart"] = p4.get("session_seen_by_box") is True
+        # Cheap phones kill the browser often; a kill right after pairing
+        # may beat the cookie store's write to disk.
+        probes["session_survives_kill_2s_after_pairing"] = p2.get("session_seen_by_box")
         for key in ("secure_context", "service_worker", "webcrypto_subtle", "get_user_media",
                     "local_storage"):
             probes[f"page_{key}"] = p1.get(key)
@@ -289,7 +298,7 @@ def main():
     lines += [f"| {k} | {'✅' if v is True else '❌'} |" for k, v in checks.items()]
     lines += ["", "| Probe | Value |", "| --- | --- |"]
     for k, v in probes.items():
-        if k.startswith("page_") or k == "api_level":
+        if k.startswith("page_") or k in ("api_level", "session_survives_kill_2s_after_pairing"):
             lines.append(f"| {k} | {v} |")
         elif k.startswith("connectivity_"):
             nets = ", ".join(f"{n['transports']}{' (default)' if n['default'] else ''}"

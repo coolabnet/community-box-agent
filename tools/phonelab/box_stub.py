@@ -35,7 +35,7 @@ PROBE_PAGE = """<!doctype html>
   try { localStorage.setItem("probe", "1"); r.local_storage = localStorage.getItem("probe") === "1"; }
   catch (e) { r.local_storage_error = String(e); }
   try {
-    if (phase === "1") {
+    if (phase === "1" || phase === "3") {
       var p = await fetch("/pair", {method: "POST", credentials: "same-origin"});
       r.pair_status = p.status;
     }
