@@ -1,0 +1,59 @@
+# Phone bootstrap probes on Android emulators (plan item C4, issues #1 and #6,
+# ADR 0015). Each AVD boots in a network namespace with only loopback, so
+# the phone has no internet; a stand-in for the box's web chat answers on
+# http://10.0.2.2:8080. Checks the plain-HTTP page and the HttpOnly pairing
+# cookie; records secure-context features and what Android concludes about a
+# Wi-Fi with no internet. Labelled ci-runner: real phones still decide #1.
+name: Phone bootstrap
+
+on:
+  pull_request:
+    paths:
+      - "tools/phonelab/**"
+      - ".github/workflows/phone-bootstrap.yml"
+  schedule:
+    - cron: "29 5 * * 4" # weekly, Thursday 05:29 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phonelab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 11 and 14: the range of cheap phones partners buy.
+        api: [30, 34]
+    env:
+      # The runner image's SDK; set here so ${{ env.ANDROID_HOME }} resolves.
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_AVD_HOME: ${{ github.workspace }}/.avd
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Unit tests (host logic)
+        run: python3 -m unittest tests.test_phonelab_host -v
+      - name: Cache the system image
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/system-images/android-${{ matrix.api }}
+          key: phonelab-sysimg-${{ matrix.api }}-${{ hashFiles('tools/phonelab/setup_sdk.sh') }}
+      - name: Install the SDK pieces and create the AVD
+        run: tools/phonelab/setup_sdk.sh ${{ matrix.api }}
+      - name: Probes, offline
+        run: |
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          tools/phonelab/offline.sh python3 tools/phonelab/run.py --avd api${{ matrix.api }} --out-dir phonelab-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-bootstrap-api${{ matrix.api }}
+          path: phonelab-out
