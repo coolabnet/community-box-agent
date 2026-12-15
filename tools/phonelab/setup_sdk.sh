@@ -23,10 +23,15 @@ sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 image="system-images;android-$api;google_apis;x86_64"
 yes | "$sdkmanager" --licenses >/dev/null 2>&1 || true
 "$sdkmanager" --install platform-tools emulator "$image" | tr '\r' '\n' | tail -3
+avd_home="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+mkdir -p "$avd_home"
+# -p pins the AVD folder: some avdmanager versions ignore ANDROID_AVD_HOME.
 echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force \
-  -n "api$api" -k "$image" -d pixel_5 >/dev/null
+  -n "api$api" -k "$image" -d pixel_5 -p "$avd_home/api$api.avd" | tail -2
+[ -f "$avd_home/api$api.ini" ] || printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-%s\n' \
+  "$avd_home/api$api.avd" "$api" > "$avd_home/api$api.ini"
 # A small, cheap-phone-sized AVD: 2 GB RAM, no snapshot.
-cfg="${ANDROID_AVD_HOME:-$HOME/.android/avd}/api$api.avd/config.ini"
+cfg="$avd_home/api$api.avd/config.ini"
 sed -i 's/^hw.ramSize=.*/hw.ramSize=2048/' "$cfg"
 grep -q '^hw.ramSize' "$cfg" || echo 'hw.ramSize=2048' >> "$cfg"
 echo "AVD api$api ready"
